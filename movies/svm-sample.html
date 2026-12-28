@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVM（マージン最大化）図解アニメ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: #f9f8f4;
+      color: #2c2c2c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .header {
+      text-align: center;
+      width: 100%;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #2b5b84;
+      background: #e6eff7;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+    .stage {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border: 1px solid #e2dfd7;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      margin: 12px 0;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .caption-box {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border-left: 4px solid #2b5b84;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 68px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      width: 100%;
+      max-width: 340px;
+    }
+    button {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d5d0c5;
+      background: #ffffff;
+      color: #2c2c2c;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.active {
+      background: #2b5b84;
+      color: #ffffff;
+      border-color: #2b5b84;
+    }
+    .line-anim {
+      transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="badge">図解ショート（動作確認サンプル）</span>
+    <h1>SVM：マージン最大化のイメージ</h1>
+  </div>
+
+  <div class="stage">
+    <svg viewBox="0 0 300 240" aria-label="SVMの境界線とマージン">
+      <!-- 背景グリッド -->
+      <line x1="20" y1="220" x2="285" y2="220" stroke="#ccc6b8" stroke-width="1.5" />
+      <line x1="20" y1="220" x2="20" y2="15" stroke="#ccc6b8" stroke-width="1.5" />
+
+      <!-- マージン帯 -->
+      <polygon id="marginBand" class="line-anim" points="40,185 250,35 270,63 60,213" fill="#2b5b84" fill-opacity="0.12" />
+
+      <!-- マージン境界線（点線） -->
+      <line id="marginLine1" class="line-anim" x1="40" y1="185" x2="250" y2="35" stroke="#2b5b84" stroke-width="1.5" stroke-dasharray="5,4" />
+      <line id="marginLine2" class="line-anim" x1="60" y1="213" x2="270" y2="63" stroke="#2b5b84" stroke-width="1.5" stroke-dasharray="5,4" />
+
+      <!-- メイン境界線 -->
+      <line id="decisionLine" class="line-anim" x1="50" y1="199" x2="260" y2="49" stroke="#d9534f" stroke-width="3" />
+
+      <!-- サポートベクター強調リング -->
+      <circle id="svRing1" class="line-anim" cx="115" cy="131" r="13" fill="none" stroke="#e69f00" stroke-width="2.5" opacity="1" />
+      <circle id="svRing2" class="line-anim" cx="195" cy="116" r="13" fill="none" stroke="#e69f00" stroke-width="2.5" opacity="1" />
+
+      <!-- グループA（青丸） -->
+      <circle cx="65" cy="70" r="7" fill="#2b5b84" />
+      <circle cx="95" cy="55" r="7" fill="#2b5b84" />
+      <circle cx="75" cy="110" r="7" fill="#2b5b84" />
+      <circle cx="135" cy="75" r="7" fill="#2b5b84" />
+      <circle cx="115" cy="131" r="7" fill="#2b5b84" />
+
+      <!-- グループB（緑三角っぽく四角） -->
+      <rect x="188" y="109" width="14" height="14" rx="3" fill="#2f855a" />
+      <rect x="220" y="135" width="14" height="14" rx="3" fill="#2f855a" />
+      <rect x="165" y="165" width="14" height="14" rx="3" fill="#2f855a" />
+      <rect x="235" y="175" width="14" height="14" rx="3" fill="#2f855a" />
+      <rect x="135" y="190" width="14" height="14" rx="3" fill="#2f855a" />
+
+      <!-- ラベル -->
+      <text id="labelText" x="150" y="26" text-anchor="middle" font-size="12" font-weight="bold" fill="#d9534f">
+        余白（マージン）が最大！
+      </text>
+    </svg>
+  </div>
+
+  <div class="caption-box" id="caption">
+    <strong>③ マージン最大化：</strong><br>
+    一番近い点（オレンジの輪＝サポートベクター）からの距離が最大になる線がベスト！
+  </div>
+
+  <div class="controls">
+    <button id="btn1" onclick="setStep(0)">① ギリギリ線</button>
+    <button id="btn2" onclick="setStep(1)">② 近い点に注目</button>
+    <button id="btn3" class="active" onclick="setStep(2)">③ マージン最大</button>
+  </div>
+
+  <script>
+    const steps = [
+      {
+        line: [30, 145, 270, 95],
+        band: "30,140 270,90 270,100 30,150",
+        m1: [30, 140, 270, 90],
+        m2: [30, 150, 270, 100],
+        svOpacity: 0,
+        label: "青と緑は分けられたけど…余白が狭い！",
+        caption: "<strong>① ギリギリな境界線：</strong><br>一応データは分けられましたが、点に近すぎて新しいデータが来ると間違えやすくなります。"
+      },
+      {
+        line: [50, 199, 260, 49],
+        band: "50,199 260,49 260,49 50,199",
+        m1: [50, 199, 260, 49],
+        m2: [50, 199, 260, 49],
+        svOpacity: 1,
+        label: "境界線に一番近い点＝サポートベクター",
+        caption: "<strong>② 一番近い点だけを見る：</strong><br>SVMは遠くの点は無視して、境界線に一番近いデータ（オレンジの輪）だけを使って線を決めます。"
+      },
+      {
+        line: [50, 199, 260, 49],
+        band: "40,185 250,35 270,63 60,213",
+        m1: [40, 185, 250, 35],
+        m2: [60, 213, 270, 63],
+        svOpacity: 1,
+        label: "余白（マージン）が最大！",
+        caption: "<strong>③ マージン最大化：</strong><br>一番近い点（サポートベクター）からの距離が最大になる線を引くことで、未知データにも強くなります！"
+      }
+    ];
+
+    let current = 2;
+    let timer = null;
+
+    function setStep(idx) {
+      current = idx;
+      const s = steps[idx];
+      const dl = document.getElementById("decisionLine");
+      dl.setAttribute("x1", s.line[0]);
+      dl.setAttribute("y1", s.line[1]);
+      dl.setAttribute("x2", s.line[2]);
+      dl.setAttribute("y2", s.line[3]);
+
+      document.getElementById("marginBand").setAttribute("points", s.band);
+
+      const m1 = document.getElementById("marginLine1");
+      m1.setAttribute("x1", s.m1[0]); m1.setAttribute("y1", s.m1[1]);
+      m1.setAttribute("x2", s.m1[2]); m1.setAttribute("y2", s.m1[3]);
+
+      const m2 = document.getElementById("marginLine2");
+      m2.setAttribute("x1", s.m2[0]); m2.setAttribute("y1", s.m2[1]);
+      m2.setAttribute("x2", s.m2[2]); m2.setAttribute("y2", s.m2[3]);
+
+      document.getElementById("svRing1").setAttribute("opacity", s.svOpacity);
+      document.getElementById("svRing2").setAttribute("opacity", s.svOpacity);
+      document.getElementById("labelText").textContent = s.label;
+      document.getElementById("caption").innerHTML = s.caption;
+
+      ["btn1", "btn2", "btn3"].forEach((id, i) => {
+        document.getElementById(id).classList.toggle("active", i === idx);
+      });
+
+      resetAutoPlay();
+    }
+
+    function resetAutoPlay() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        setStep((current + 1) % steps.length);
+      }, 3200);
+    }
+
+    setStep(0);
+  </script>
+</body>
+</html>

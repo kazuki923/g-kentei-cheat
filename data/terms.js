@@ -425,7 +425,7 @@ window.TERMS_DATA = [
         ["学習不足", "低い", "低い（まだ勉強が足りない）"]
       ]
     },
-    movie: ""
+    movie: "movies/overfitting.html"
   },
   {
     id: "regularization",

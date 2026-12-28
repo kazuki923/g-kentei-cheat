@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>過学習（オーバーフィッティング）図解アニメ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: #f9f8f4;
+      color: #2c2c2c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .header {
+      text-align: center;
+      width: 100%;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #2b5b84;
+      background: #e6eff7;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+    .stage {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border: 1px solid #e2dfd7;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      margin: 10px 0;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .score-bar {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #efece4;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .score-item span {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .score-good { background: #e7f5ee; color: #1f7a53; }
+    .score-bad { background: #fdeaea; color: #b83232; }
+    .caption-box {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border-left: 4px solid #2b5b84;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 74px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      width: 100%;
+      max-width: 340px;
+    }
+    button {
+      flex: 1;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid #d5d0c5;
+      background: #ffffff;
+      color: #2c2c2c;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.active {
+      background: #2b5b84;
+      color: #ffffff;
+      border-color: #2b5b84;
+    }
+    .anim {
+      transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="badge">図解ショート（超頻出）</span>
+    <h1>過学習：練習を丸暗記すると本番に弱い</h1>
+  </div>
+
+  <div class="stage">
+    <svg viewBox="0 0 300 220" aria-label="過学習と汎化のイメージ">
+      <!-- 背景軸 -->
+      <line x1="20" y1="200" x2="285" y2="200" stroke="#ccc6b8" stroke-width="1.5" />
+      <line x1="20" y1="200" x2="20" y2="15" stroke="#ccc6b8" stroke-width="1.5" />
+
+      <!-- 境界線（滑らかな線 vs クネクネ線） -->
+      <path id="smoothCurve" class="anim" d="M 35 165 Q 150 115 265 55" fill="none" stroke="#2b5b84" stroke-width="3" opacity="0" />
+      <path id="overfitCurve" class="anim" d="M 35 165 C 60 155, 75 85, 95 95 C 115 105, 110 175, 140 160 C 170 145, 160 65, 190 75 C 220 85, 210 145, 235 120 C 250 105, 255 60, 265 55" fill="none" stroke="#d9534f" stroke-width="3" opacity="1" />
+
+      <!-- 練習データ：青丸（上側） -->
+      <circle cx="55" cy="70" r="6.5" fill="#2b5b84" />
+      <circle cx="88" cy="60" r="6.5" fill="#2b5b84" />
+      <circle cx="135" cy="50" r="6.5" fill="#2b5b84" />
+      <circle cx="185" cy="55" r="6.5" fill="#2b5b84" />
+      <!-- まぎれこんだ例外（ノイズ） -->
+      <circle id="noiseDot" cx="140" cy="148" r="6.5" fill="#2b5b84" />
+
+      <!-- 練習データ：緑四角（下側） -->
+      <rect x="68" y="150" width="12" height="12" rx="3" fill="#2f855a" />
+      <rect x="115" y="168" width="12" height="12" rx="3" fill="#2f855a" />
+      <rect x="170" y="155" width="12" height="12" rx="3" fill="#2f855a" />
+      <rect x="225" y="145" width="12" height="12" rx="3" fill="#2f855a" />
+      <!-- まぎれこんだ例外（ノイズ） -->
+      <rect id="noiseSq" x="182" y="84" width="12" height="12" rx="3" fill="#2f855a" />
+
+      <!-- 本番（テスト）データ：オレンジ星風ダイヤ -->
+      <g id="testGroup" class="anim" opacity="1">
+        <!-- 本当は上側（青側）にあるべき本番データ -->
+        <polygon points="105,82 111,90 105,98 99,90" fill="#e69f00" stroke="#9a6507" stroke-width="1" />
+        <!-- 本当は下側（緑側）にあるべき本番データ -->
+        <polygon points="212,118 218,126 212,134 206,126" fill="#e69f00" stroke="#9a6507" stroke-width="1" />
+      </g>
+
+      <!-- 正解/不正解マーク -->
+      <text id="testBadge" x="150" y="25" text-anchor="middle" font-size="12" font-weight="bold" fill="#d9534f">
+        練習は100点！でも本番(◆)を外す…
+      </text>
+    </svg>
+
+    <div class="score-bar">
+      <div class="score-item">練習データ：<span id="trainScore" class="score-good">100点</span></div>
+      <div class="score-item">本番データ：<span id="testScore" class="score-bad">50点</span></div>
+    </div>
+  </div>
+
+  <div class="caption-box" id="caption">
+    <strong>② 過学習（暗記しすぎ）：</strong><br>
+    たまたま混ざった例外まで完璧に合わせようとして線がクネクネになり、本番（◆）に弱くなります。
+  </div>
+
+  <div class="controls">
+    <button id="btn0" onclick="setStep(0)">① ちょうどいい</button>
+    <button id="btn1" class="active" onclick="setStep(1)">② 過学習</button>
+    <button id="btn2" onclick="setStep(2)">③ 防ぐコツ</button>
+  </div>
+
+  <script>
+    const steps = [
+      {
+        smoothOpacity: 1,
+        overfitOpacity: 0,
+        badge: "なめらかな線＝本番(◆)もバッチリ！",
+        badgeColor: "#1f7a53",
+        trainScore: "90点",
+        trainClass: "score-good",
+        testScore: "95点",
+        testClass: "score-good",
+        caption: "<strong>① ちょうどいい学習（汎化）：</strong><br>細かすぎる例外は無視して大まかなルールをつかむので、初めてのテスト（◆）でも正解できます。"
+      },
+      {
+        smoothOpacity: 0,
+        overfitOpacity: 1,
+        badge: "練習は100点！でも本番(◆)を外す…",
+        badgeColor: "#d9534f",
+        trainScore: "100点",
+        trainClass: "score-good",
+        testScore: "45点",
+        testClass: "score-bad",
+        caption: "<strong>② 過学習（オーバーフィッティング）：</strong><br>練習問題の例外まで丸暗記して線がクネクネに。練習は100点なのに、本番（◆）でボロボロになります。"
+      },
+      {
+        smoothOpacity: 1,
+        overfitOpacity: 0.2,
+        badge: "正則化・ドロップアウト等でシンプルに戻す",
+        badgeColor: "#2b5b84",
+        trainScore: "92点",
+        trainClass: "score-good",
+        testScore: "95点",
+        testClass: "score-good",
+        caption: "<strong>③ 過学習を防ぐコツ：</strong><br>「データを増やす」「正則化で線をシンプルにする」「ドロップアウト（一部を休ませる）」が試験の定番対策！"
+      }
+    ];
+
+    let current = 1;
+    let timer = null;
+
+    function setStep(idx) {
+      current = idx;
+      const s = steps[idx];
+      document.getElementById("smoothCurve").style.opacity = s.smoothOpacity;
+      document.getElementById("overfitCurve").style.opacity = s.overfitOpacity;
+
+      const tb = document.getElementById("testBadge");
+      tb.textContent = s.badge;
+      tb.setAttribute("fill", s.badgeColor);
+
+      const tr = document.getElementById("trainScore");
+      tr.textContent = s.trainScore;
+      tr.className = s.trainClass;
+
+      const te = document.getElementById("testScore");
+      te.textContent = s.testScore;
+      te.className = s.testClass;
+
+      document.getElementById("caption").innerHTML = s.caption;
+
+      for (let i = 0; i < 3; i++) {
+        document.getElementById("btn" + i).classList.toggle("active", i === idx);
+      }
+      restartTimer();
+    }
+
+    function restartTimer() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        setStep((current + 1) % 3);
+      }, 3800);
+    }
+
+    setStep(0);
+  </script>
+</body>
+</html>

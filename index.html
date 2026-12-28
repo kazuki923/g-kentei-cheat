@@ -409,6 +409,22 @@
       border-bottom: none;
     }
 
+    /* インライン図解アニメ */
+    .inline-movie-wrap {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f9f8f4;
+    }
+
+    .inline-movie-frame {
+      width: 100%;
+      height: 575px;
+      border: none;
+      display: block;
+    }
+
     /* 図解アニメボタン */
     .movie-btn {
       margin-top: 14px;
@@ -557,7 +573,7 @@
     </div>
   </div>
 
-  <script src="data/terms.js"></script>
+  <script src="data/terms.js?v=20261228b"></script>
   <script>
     (function () {
       const STORAGE_KEY = "gkentei_cheat_progress_v1";
@@ -717,9 +733,41 @@
                 ${escapeHtml(item.trap)}
               </div>
               ${buildCompareHtml(item.compare)}
-              ${item.movie ? `<button type="button" class="movie-btn">▶ 図解アニメを見る</button>` : ""}
+              ${item.movie ? `<div class="inline-movie-wrap"></div>` : ""}
             </div>
           `;
+
+          const syncInlineMovie = (open) => {
+            if (!item.movie) return;
+            const wrap = card.querySelector(".inline-movie-wrap");
+            if (!wrap) return;
+            if (open) {
+              if (!wrap.querySelector("iframe")) {
+                const iframe = document.createElement("iframe");
+                iframe.className = "inline-movie-frame";
+                iframe.src = item.movie;
+                iframe.title = item.term + " 図解アニメ";
+                iframe.addEventListener("load", () => {
+                  try {
+                    const doc = iframe.contentWindow && iframe.contentWindow.document;
+                    if (doc && doc.body) {
+                      const h = doc.body.scrollHeight;
+                      if (h > 300) iframe.style.height = h + "px";
+                    }
+                  } catch (e) {}
+                });
+                wrap.appendChild(iframe);
+              }
+            } else {
+              const iframe = wrap.querySelector("iframe");
+              if (iframe) iframe.src = "about:blank";
+              wrap.innerHTML = "";
+            }
+          };
+
+          if (isOpen) {
+            syncInlineMovie(true);
+          }
 
           const header = card.querySelector(".card-header");
           const toggleCard = () => {
@@ -727,10 +775,12 @@
               openCards.delete(item.id);
               card.classList.remove("open");
               header.setAttribute("aria-expanded", "false");
+              syncInlineMovie(false);
             } else {
               openCards.add(item.id);
               card.classList.add("open");
               header.setAttribute("aria-expanded", "true");
+              syncInlineMovie(true);
             }
           };
 
@@ -756,11 +806,6 @@
               renderCards();
             });
           });
-
-          const movieBtn = card.querySelector(".movie-btn");
-          if (movieBtn) {
-            movieBtn.addEventListener("click", () => openMovieModal(item.term, item.movie));
-          }
 
           cardList.appendChild(card);
         });

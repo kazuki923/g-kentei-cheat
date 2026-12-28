@@ -145,6 +145,41 @@
       border-color: var(--accent);
     }
 
+    .priority-toggle {
+      flex: 0 0 auto;
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .priority-toggle.active {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--trap-border);
+    }
+
+    .priority-badge {
+      display: inline-block;
+      flex-shrink: 0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      border: 1px solid #eed295;
+      color: var(--warn);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
     /* カテゴリ選択タブ */
     .category-tabs {
       display: flex;
@@ -499,6 +534,7 @@
         <button type="button" class="filter-btn" data-filter="unset">未</button>
         <button type="button" class="filter-btn" data-filter="warn">△</button>
         <button type="button" class="filter-btn" data-filter="ng">×</button>
+        <button type="button" id="priorityToggle" class="priority-toggle" aria-pressed="false">★超頻出</button>
       </div>
 
       <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="カテゴリ選択"></div>
@@ -529,12 +565,14 @@
 
       let progress = loadProgress();
       let currentFilter = "all";
+      let onlyHighPriority = false;
       let currentCategory = "すべて";
       let searchQuery = "";
       const openCards = new Set();
 
       const searchInput = document.getElementById("searchInput");
       const searchClear = document.getElementById("searchClear");
+      const priorityToggle = document.getElementById("priorityToggle");
       const categoryTabs = document.getElementById("categoryTabs");
       const cardList = document.getElementById("cardList");
       const resultCount = document.getElementById("resultCount");
@@ -590,6 +628,8 @@
       }
 
       function matchesFilter(term) {
+        if (onlyHighPriority && term.priority !== "high") return false;
+
         const st = progress[term.id] || "unset";
         if (currentFilter === "unset" && st !== "unset") return false;
         if (currentFilter === "warn" && st !== "warn") return false;
@@ -640,7 +680,7 @@
 
       function renderCards() {
         const filtered = terms.filter(matchesFilter);
-        resultCount.textContent = `表示中：${filtered.length}件`;
+        resultCount.textContent = `表示中：${filtered.length}件${onlyHighPriority ? "（★超頻出のみ）" : ""}`;
         cardList.innerHTML = "";
 
         if (filtered.length === 0) {
@@ -651,6 +691,7 @@
         filtered.forEach((item) => {
           const st = progress[item.id] || "";
           const isOpen = openCards.has(item.id);
+          const priorityBadge = item.priority === "high" ? `<span class="priority-badge">超頻出</span>` : "";
 
           const card = document.createElement("article");
           card.className = "term-card" + (isOpen ? " open" : "");
@@ -659,6 +700,7 @@
             <div class="card-header" role="button" tabindex="0" aria-expanded="${isOpen}">
               <div class="term-title-wrap">
                 <span class="chevron">▶</span>
+                ${priorityBadge}
                 <span class="term-name">${escapeHtml(item.term)}</span>
               </div>
               <div class="status-group">
@@ -760,6 +802,13 @@
           btn.classList.add("active");
           renderCards();
         });
+      });
+
+      priorityToggle.addEventListener("click", () => {
+        onlyHighPriority = !onlyHighPriority;
+        priorityToggle.classList.toggle("active", onlyHighPriority);
+        priorityToggle.setAttribute("aria-pressed", onlyHighPriority ? "true" : "false");
+        renderCards();
       });
 
       searchInput.addEventListener("input", () => {

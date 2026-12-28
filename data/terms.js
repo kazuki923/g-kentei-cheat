@@ -4,6 +4,7 @@
 window.TERMS_DATA = [
   {
     id: "classification",
+    priority: "high",
     category: "教師あり学習",
     term: "分類問題（多クラス分類）",
     reading: "ぶんるいもんだい たくらすぶんるい",
@@ -22,6 +23,7 @@ window.TERMS_DATA = [
   },
   {
     id: "regression",
+    priority: "high",
     category: "教師あり学習",
     term: "回帰問題",
     reading: "かいきもんだい",
@@ -39,6 +41,7 @@ window.TERMS_DATA = [
   },
   {
     id: "logistic-regression",
+    priority: "high",
     category: "教師あり学習",
     term: "ロジスティック回帰",
     reading: "ろじすてぃっくかいき",
@@ -49,6 +52,7 @@ window.TERMS_DATA = [
   },
   {
     id: "linear-regression",
+    priority: "mid",
     category: "教師あり学習",
     term: "線形回帰（単回帰・重回帰）",
     reading: "せんけいかいき たんかいき じゅうかいき",
@@ -66,6 +70,7 @@ window.TERMS_DATA = [
   },
   {
     id: "decision-tree",
+    priority: "high",
     category: "教師あり学習",
     term: "決定木",
     reading: "けっていき",
@@ -76,6 +81,7 @@ window.TERMS_DATA = [
   },
   {
     id: "ensemble",
+    priority: "mid",
     category: "教師あり学習",
     term: "アンサンブル学習",
     reading: "あんさんぶるがくしゅう",
@@ -94,6 +100,7 @@ window.TERMS_DATA = [
   },
   {
     id: "bagging",
+    priority: "high",
     category: "教師あり学習",
     term: "バギング",
     reading: "ばぎんぐ",
@@ -111,6 +118,7 @@ window.TERMS_DATA = [
   },
   {
     id: "boosting",
+    priority: "high",
     category: "教師あり学習",
     term: "ブースティング",
     reading: "ぶーすてぃんぐ",
@@ -121,6 +129,7 @@ window.TERMS_DATA = [
   },
   {
     id: "random-forest",
+    priority: "high",
     category: "教師あり学習",
     term: "ランダムフォレスト",
     reading: "らんだむふぉれすと",
@@ -138,6 +147,7 @@ window.TERMS_DATA = [
   },
   {
     id: "gradient-boosting",
+    priority: "mid",
     category: "教師あり学習",
     term: "勾配ブースティング",
     reading: "こうばいぶーすてぃんぐ",
@@ -148,6 +158,7 @@ window.TERMS_DATA = [
   },
   {
     id: "svm",
+    priority: "high",
     category: "教師あり学習",
     term: "サポートベクターマシン (SVM)",
     reading: "さぽーとべくたーましん",
@@ -165,6 +176,7 @@ window.TERMS_DATA = [
   },
   {
     id: "margin-maximization",
+    priority: "mid",
     category: "教師あり学習",
     term: "マージン最大化",
     reading: "まーじんさいだいか",
@@ -175,6 +187,7 @@ window.TERMS_DATA = [
   },
   {
     id: "kernel-trick",
+    priority: "high",
     category: "教師あり学習",
     term: "カーネルトリック",
     reading: "かーねるとりっく",
@@ -185,6 +198,7 @@ window.TERMS_DATA = [
   },
   {
     id: "ar-var-model",
+    priority: "low",
     category: "教師あり学習",
     term: "自己回帰モデル (AR) / VARモデル",
     reading: "じこかいきもでる べくとるじこかいきもでる",
@@ -202,6 +216,7 @@ window.TERMS_DATA = [
   },
   {
     id: "clustering",
+    priority: "mid",
     category: "教師なし学習",
     term: "クラスタリング",
     reading: "くらすたりんぐ",
@@ -219,6 +234,7 @@ window.TERMS_DATA = [
   },
   {
     id: "k-means",
+    priority: "high",
     category: "教師なし学習",
     term: "k-means法（k平均法）",
     reading: "けーみーんずほう けーへいきんほう",
@@ -236,6 +252,7 @@ window.TERMS_DATA = [
   },
   {
     id: "hierarchical-clustering",
+    priority: "mid",
     category: "教師なし学習",
     term: "階層的クラスタリング",
     reading: "かいそうてきくらすたりんぐ でんどろぐらむ うぉーどほう",
@@ -253,6 +270,7 @@ window.TERMS_DATA = [
   },
   {
     id: "pca",
+    priority: "high",
     category: "教師なし学習",
     term: "次元削減・主成分分析 (PCA)",
     reading: "じげんさくげん しゅせいぶんぶんせき ぴーしーえー",
@@ -263,6 +281,7 @@ window.TERMS_DATA = [
   },
   {
     id: "contribution-ratio",
+    priority: "mid",
     category: "教師なし学習",
     term: "寄与率・累積寄与率",
     reading: "きよりつ るいせききよりつ",
@@ -273,6 +292,7 @@ window.TERMS_DATA = [
   },
   {
     id: "t-sne",
+    priority: "low",
     category: "教師なし学習",
     term: "t-SNE（ティー・スネ）",
     reading: "てぃーすね",
@@ -290,6 +310,7 @@ window.TERMS_DATA = [
   },
   {
     id: "anomaly-detection",
+    priority: "low",
     category: "教師なし学習",
     term: "異常検知",
     reading: "いじょうけんち ほてりんぐりろん わんくらすえすぶいえむ",
@@ -300,6 +321,7 @@ window.TERMS_DATA = [
   },
   {
     id: "association-analysis",
+    priority: "mid",
     category: "教師なし学習",
     term: "アソシエーション分析",
     reading: "あそしえーしょんぶんせき ばすけっとぶんせき しじど かくしんど りふとち",
@@ -318,6 +340,7 @@ window.TERMS_DATA = [
   },
   {
     id: "collaborative-filtering",
+    priority: "mid",
     category: "教師なし学習",
     term: "協調フィルタリング",
     reading: "きょうちょうふぃるたりんぐ れこめんど こーるどすたーと",
@@ -328,6 +351,7 @@ window.TERMS_DATA = [
   },
   {
     id: "activation-function",
+    priority: "high",
     category: "ディープラーニング基礎",
     term: "活性化関数（ReLU・シグモイド・ソフトマックス）",
     reading: "かっせいかかんすう れりゅ しぐもいど そふとまっくす",
@@ -346,6 +370,7 @@ window.TERMS_DATA = [
   },
   {
     id: "backpropagation",
+    priority: "high",
     category: "ディープラーニング基礎",
     term: "誤差逆伝播法（バックプロパゲーション）",
     reading: "ごさぎゃくでんぱほう ばっくぷろぱげーしょん",
@@ -356,6 +381,7 @@ window.TERMS_DATA = [
   },
   {
     id: "vanishing-gradient",
+    priority: "high",
     category: "ディープラーニング基礎",
     term: "勾配消失問題",
     reading: "こうばいしょうしつもんだい",
@@ -366,6 +392,7 @@ window.TERMS_DATA = [
   },
   {
     id: "optimizer",
+    priority: "high",
     category: "ディープラーニング基礎",
     term: "最適化手法（SGD・Momentum・Adam）",
     reading: "さいてきかしゅほう えすじーでぃー もーめんたむ あだむ",
@@ -384,6 +411,7 @@ window.TERMS_DATA = [
   },
   {
     id: "overfitting",
+    priority: "high",
     category: "ディープラーニング基礎",
     term: "過学習（オーバーフィッティング）",
     reading: "かがくしゅう おーばーふぃってぃんぐ",
@@ -401,6 +429,7 @@ window.TERMS_DATA = [
   },
   {
     id: "regularization",
+    priority: "high",
     category: "ディープラーニング基礎",
     term: "正則化（L1・L2正則化）",
     reading: "せいそくか えるわん えるつー りっじ らっそ",
@@ -418,6 +447,7 @@ window.TERMS_DATA = [
   },
   {
     id: "dropout",
+    priority: "high",
     category: "ディープラーニング基礎",
     term: "ドロップアウト",
     reading: "どろっぷあうと",
@@ -428,6 +458,7 @@ window.TERMS_DATA = [
   },
   {
     id: "batch-normalization",
+    priority: "mid",
     category: "ディープラーニング基礎",
     term: "バッチ正規化（Batch Normalization）",
     reading: "ばっちせいきか ばっちのーまらいぜーしょん",
@@ -438,6 +469,7 @@ window.TERMS_DATA = [
   },
   {
     id: "hyperparameter",
+    priority: "mid",
     category: "ディープラーニング基礎",
     term: "ハイパーパラメータ",
     reading: "はいぱーぱらめーた がくしゅうりつ ばっちさいず えぽっくすう",
@@ -455,6 +487,7 @@ window.TERMS_DATA = [
   },
   {
     id: "reinforcement-learning",
+    priority: "high",
     category: "強化学習",
     term: "強化学習",
     reading: "きょうかがくしゅう",
@@ -473,6 +506,7 @@ window.TERMS_DATA = [
   },
   {
     id: "rl-elements",
+    priority: "mid",
     category: "強化学習",
     term: "エージェント・環境・報酬・方策",
     reading: "えーじぇんと かんきょう ほうしゅう ほうさく",
@@ -492,6 +526,7 @@ window.TERMS_DATA = [
   },
   {
     id: "exploration-exploitation",
+    priority: "high",
     category: "強化学習",
     term: "探索と活用（ε-greedy法）",
     reading: "たんさくとかつよう いぷしろんぐりーでぃーほう",
@@ -502,6 +537,7 @@ window.TERMS_DATA = [
   },
   {
     id: "discount-factor",
+    priority: "low",
     category: "強化学習",
     term: "割引率 (γ：ガンマ)",
     reading: "わりびきりつ がんま",
@@ -512,6 +548,7 @@ window.TERMS_DATA = [
   },
   {
     id: "q-learning",
+    priority: "high",
     category: "強化学習",
     term: "Q学習（Q値・価値ベース）",
     reading: "きゅーがくしゅう きゅーち かちべーす おふぽりしー",
@@ -529,6 +566,7 @@ window.TERMS_DATA = [
   },
   {
     id: "sarsa",
+    priority: "mid",
     category: "強化学習",
     term: "SARSA（サーサ）",
     reading: "さーさ おんぽりしー",
@@ -539,6 +577,7 @@ window.TERMS_DATA = [
   },
   {
     id: "dqn",
+    priority: "mid",
     category: "強化学習",
     term: "DQN（Deep Q-Network）",
     reading: "でぃーきゅーえぬ でぃーぷきゅーねっとわーく えくすぺりえんすりぷれい",
@@ -549,6 +588,7 @@ window.TERMS_DATA = [
   },
   {
     id: "policy-gradient-actor-critic",
+    priority: "low",
     category: "強化学習",
     term: "方策勾配法・Actor-Critic",
     reading: "ほうさくこうばいほう あくたーくりてぃっく",
@@ -567,6 +607,7 @@ window.TERMS_DATA = [
   },
   {
     id: "cnn-convolution",
+    priority: "high",
     category: "画像認識（CNN）",
     term: "畳み込み層（CNN）",
     reading: "たたみこみそう しーえぬえぬ こんぼりゅーしょん ふぃるた",
@@ -584,6 +625,7 @@ window.TERMS_DATA = [
   },
   {
     id: "pooling-layer",
+    priority: "high",
     category: "画像認識（CNN）",
     term: "プーリング層",
     reading: "ぷーりんぐそう まっくすぷーりんぐ あべれーじぷーりんぐ",
@@ -594,6 +636,7 @@ window.TERMS_DATA = [
   },
   {
     id: "resnet",
+    priority: "high",
     category: "画像認識（CNN）",
     term: "ResNet（スキップ結合）",
     reading: "れずねっと すきっぷけつごう ざんさぶろっく",
@@ -604,6 +647,7 @@ window.TERMS_DATA = [
   },
   {
     id: "object-detection",
+    priority: "mid",
     category: "画像認識（CNN）",
     term: "物体検出（YOLO・SSD）",
     reading: "ぶったいけんしゅつ よろ えすえすでぃー ばうんでぃんぐぼっくす",
@@ -621,6 +665,7 @@ window.TERMS_DATA = [
   },
   {
     id: "segmentation",
+    priority: "mid",
     category: "画像認識（CNN）",
     term: "セグメンテーション",
     reading: "せぐめんてーしょん せまんてぃっく いんすたんす",
@@ -638,6 +683,7 @@ window.TERMS_DATA = [
   },
   {
     id: "data-augmentation",
+    priority: "mid",
     category: "画像認識（CNN）",
     term: "データ拡張（Data Augmentation）",
     reading: "でーたかくちょう でーたおーぐめんてーしょん みずまし",
@@ -648,6 +694,7 @@ window.TERMS_DATA = [
   },
   {
     id: "transformer-attention",
+    priority: "high",
     category: "生成AI・言葉の処理",
     term: "Transformer・Attention（アテンション）",
     reading: "とらんすふぉーまー あてんしょん じこちゅうい",
@@ -665,6 +712,7 @@ window.TERMS_DATA = [
   },
   {
     id: "bert-vs-gpt",
+    priority: "high",
     category: "生成AI・言葉の処理",
     term: "BERT と GPT の違い",
     reading: "ばーと じーぴーてぃー えんこーだー でこーだー",
@@ -682,6 +730,7 @@ window.TERMS_DATA = [
   },
   {
     id: "word2vec",
+    priority: "mid",
     category: "生成AI・言葉の処理",
     term: "Word2Vec（単語のベクトル化）",
     reading: "わーどとぅべっく ぶんさんひょうげん",
@@ -692,6 +741,7 @@ window.TERMS_DATA = [
   },
   {
     id: "gan",
+    priority: "high",
     category: "生成AI・言葉の処理",
     term: "GAN（敵対的生成ネットワーク）",
     reading: "ぎゃん てきたいてきせいせいねっとわーく じぇねれーたー でぃすくりみねーたー",
@@ -709,6 +759,7 @@ window.TERMS_DATA = [
   },
   {
     id: "diffusion-model",
+    priority: "high",
     category: "生成AI・言葉の処理",
     term: "拡散モデル（Diffusion Model）",
     reading: "かくさんもでる でぃふゅーじょんもでる すてーぶるでぃふゅーじょん",
@@ -719,6 +770,7 @@ window.TERMS_DATA = [
   },
   {
     id: "rag",
+    priority: "high",
     category: "生成AI・言葉の処理",
     term: "RAG（検索拡張生成）",
     reading: "らぐ けんさくかくちょうせいせい はるしねーしょん",
@@ -729,6 +781,7 @@ window.TERMS_DATA = [
   },
   {
     id: "fine-tuning-transfer",
+    priority: "high",
     category: "生成AI・言葉の処理",
     term: "転移学習とファインチューニング",
     reading: "てんいがくしゅう ふぁいんちゅーにんぐ ぷれとれーにんぐ",
@@ -746,6 +799,7 @@ window.TERMS_DATA = [
   },
   {
     id: "confusion-matrix",
+    priority: "high",
     category: "テストの評価・検証",
     term: "混同行列（TP・FP・FN・TN）",
     reading: "こんどうぎょうれつ てぃーぴー えふぴー えふえぬ てぃーえぬ",
@@ -765,6 +819,7 @@ window.TERMS_DATA = [
   },
   {
     id: "precision-recall",
+    priority: "high",
     category: "テストの評価・検証",
     term: "適合率と再現率",
     reading: "てきごうりつ さいげんりつ ぷれしじょん りこーる",
@@ -782,6 +837,7 @@ window.TERMS_DATA = [
   },
   {
     id: "f-measure",
+    priority: "mid",
     category: "テストの評価・検証",
     term: "F値（F1スコア）",
     reading: "えふち えふわんすこあ ちょうわへいきん",
@@ -792,6 +848,7 @@ window.TERMS_DATA = [
   },
   {
     id: "roc-auc",
+    priority: "high",
     category: "テストの評価・検証",
     term: "ROC曲線とAUC",
     reading: "あーるおーしーきょくせん えーゆーしー",
@@ -802,6 +859,7 @@ window.TERMS_DATA = [
   },
   {
     id: "cross-validation",
+    priority: "high",
     category: "テストの評価・検証",
     term: "交差検証（k-分割交差検証）",
     reading: "こうさけんしょう けーぶんかつこうさけんしょう ほーるどあうと",
@@ -819,6 +877,7 @@ window.TERMS_DATA = [
   },
   {
     id: "ai-booms",
+    priority: "high",
     category: "AIの歴史・法律・倫理",
     term: "第1次〜第3次AIブーム",
     reading: "だいいちじ えーあいぶーむ だいにじ だいさんじ エキスパートシステム",
@@ -837,6 +896,7 @@ window.TERMS_DATA = [
   },
   {
     id: "frame-problem",
+    priority: "high",
     category: "AIの歴史・法律・倫理",
     term: "フレーム問題",
     reading: "ふれーむもんだい",
@@ -847,6 +907,7 @@ window.TERMS_DATA = [
   },
   {
     id: "symbol-grounding",
+    priority: "high",
     category: "AIの歴史・法律・倫理",
     term: "シンボルグラウンディング問題",
     reading: "しんぼるぐらうんでぃんぐもんだい きごうせっちもんだい",
@@ -857,6 +918,7 @@ window.TERMS_DATA = [
   },
   {
     id: "chinese-room",
+    priority: "mid",
     category: "AIの歴史・法律・倫理",
     term: "中国語の部屋（強いAI・弱いAI）",
     reading: "ちゅうごくごのへや つよいえーあい よわいえーあい さーる",
@@ -867,6 +929,7 @@ window.TERMS_DATA = [
   },
   {
     id: "ai-copyright",
+    priority: "high",
     category: "AIの歴史・法律・倫理",
     term: "AIと著作権（学習時と生成時）",
     reading: "えーあいとちょさくけん ちょさくけんほう 30じょうの4",
@@ -884,6 +947,7 @@ window.TERMS_DATA = [
   },
   {
     id: "xai",
+    priority: "mid",
     category: "AIの歴史・法律・倫理",
     term: "説明できるAI（XAI：SHAP・LIME）",
     reading: "せつめいできるえーあい えっくすえーあい しゃっぷ らいむ ぶらっくぼっくす",
@@ -894,6 +958,7 @@ window.TERMS_DATA = [
   },
   {
     id: "loss-function",
+    priority: "high",
     category: "ディープラーニング基礎",
     term: "損失関数（二乗誤差・交差エントロピー）",
     reading: "そんしつかんすう へいきんにじょうごさ こうさえんとろぴーごさ",
@@ -911,6 +976,7 @@ window.TERMS_DATA = [
   },
   {
     id: "mini-batch-learning",
+    priority: "mid",
     category: "ディープラーニング基礎",
     term: "バッチ学習・ミニバッチ学習・オンライン学習",
     reading: "ばっちがくしゅう みにばっちがくしゅう おんらいんがくしゅう いてれーしょん",
@@ -929,6 +995,7 @@ window.TERMS_DATA = [
   },
   {
     id: "autoencoder-vae",
+    priority: "mid",
     category: "ディープラーニング基礎",
     term: "オートエンコーダ（自己符号化器）とVAE",
     reading: "おーとえんこーだ じこふごうかき ぶいえーいー へんぶんおーとえんこーだ",
@@ -946,6 +1013,7 @@ window.TERMS_DATA = [
   },
   {
     id: "rnn-lstm-gru",
+    priority: "high",
     category: "ディープラーニング基礎",
     term: "RNN・LSTM・GRU（時系列データ）",
     reading: "あーるえぬえぬ えるえすてぃーえむ じーあーるゆー さいきがたにゅーらるねっとわーく",
@@ -964,6 +1032,7 @@ window.TERMS_DATA = [
   },
   {
     id: "model-compression",
+    priority: "low",
     category: "ディープラーニング基礎",
     term: "モデルの軽量化（蒸留・量子化・枝刈り）",
     reading: "もでるのけいりょうか ちしきじょうりゅう りょうしか えだがり ぷるーにんぐ",
@@ -982,6 +1051,7 @@ window.TERMS_DATA = [
   },
   {
     id: "prompt-engineering",
+    priority: "mid",
     category: "生成AI・言葉の処理",
     term: "プロンプトの工夫（Zero-shot / Few-shot / CoT）",
     reading: "ぷろんぷとえんじにありんぐ ぜろしょっと ふゅーしょっと ちぇいんおぶそーと",
@@ -1000,6 +1070,7 @@ window.TERMS_DATA = [
   },
   {
     id: "rlhf",
+    priority: "mid",
     category: "生成AI・言葉の処理",
     term: "RLHF（人間の好みでAIを調整）",
     reading: "あーるえるえいちえふ にんげんのふぃーどばっくによるきょうかがくしゅう",
@@ -1010,6 +1081,7 @@ window.TERMS_DATA = [
   },
   {
     id: "multimodal-ai",
+    priority: "low",
     category: "生成AI・言葉の処理",
     term: "マルチモーダルAI",
     reading: "まるちもーだるえーあい くりっぷ",
@@ -1020,6 +1092,7 @@ window.TERMS_DATA = [
   },
   {
     id: "token-context-window",
+    priority: "low",
     category: "生成AI・言葉の処理",
     term: "トークンとコンテキストウィンドウ",
     reading: "とーくん こんてきすとうぃんどう とーくないず",
@@ -1030,6 +1103,7 @@ window.TERMS_DATA = [
   },
   {
     id: "correlation-causation",
+    priority: "high",
     category: "テストの評価・検証",
     term: "相関関係と因果関係（疑似相関）",
     reading: "そうかんかんけい いんがかんけい ぎじそうかん こうらくいんし",
@@ -1047,6 +1121,7 @@ window.TERMS_DATA = [
   },
   {
     id: "standardization-normalization",
+    priority: "mid",
     category: "テストの評価・検証",
     term: "標準化と正規化（データの前処理）",
     reading: "ひょうじゅんか せいきか まえしょり すけーりんぐ",
@@ -1064,6 +1139,7 @@ window.TERMS_DATA = [
   },
   {
     id: "curse-of-dimensionality",
+    priority: "mid",
     category: "テストの評価・検証",
     term: "次元の呪い",
     reading: "じげんののろい じげんさくげん",
@@ -1074,6 +1150,7 @@ window.TERMS_DATA = [
   },
   {
     id: "bayes-theorem",
+    priority: "mid",
     category: "テストの評価・検証",
     term: "ベイズの定理（事前確率・事後確率）",
     reading: "べいずのていり じぜんかくりつ じごかくりつ ゆうど",
@@ -1084,6 +1161,7 @@ window.TERMS_DATA = [
   },
   {
     id: "missing-outliers",
+    priority: "low",
     category: "テストの評価・検証",
     term: "欠損値と外れ値の処理",
     reading: "けっそんち はずれち ほてりんぐ くりーにんぐ",
@@ -1094,6 +1172,7 @@ window.TERMS_DATA = [
   },
   {
     id: "cnn-history",
+    priority: "mid",
     category: "画像認識（CNN）",
     term: "画像AIの進化（LeNet・AlexNet・VGG）",
     reading: "るねっと あれっくすねっと ぶいじーじー いめーじねっと",
@@ -1113,6 +1192,7 @@ window.TERMS_DATA = [
   },
   {
     id: "perceptron-neocognitron",
+    priority: "mid",
     category: "ディープラーニング基礎",
     term: "パーセプトロン・ネオコグニトロン",
     reading: "ぱーせぷとろん ねおこぐにとろん ろーぜんぶらっと ふくしまくにひこ",
@@ -1123,6 +1203,7 @@ window.TERMS_DATA = [
   },
   {
     id: "turing-singularity",
+    priority: "mid",
     category: "AIの歴史・法律・倫理",
     term: "チューリングテスト・シンギュラリティ",
     reading: "ちゅーりんぐてすと しんぎゅらりてぃ ぎじゅつてきとくいてん",
@@ -1133,6 +1214,7 @@ window.TERMS_DATA = [
   },
   {
     id: "narrow-vs-agi",
+    priority: "low",
     category: "AIの歴史・法律・倫理",
     term: "特化型AI と 汎用型AI（AGI）",
     reading: "とっかがたえーあい はんようがたえーあい えーじーあい",
@@ -1150,6 +1232,7 @@ window.TERMS_DATA = [
   },
   {
     id: "privacy-law",
+    priority: "high",
     category: "AIの歴史・法律・倫理",
     term: "個人情報保護法（匿名加工・仮名加工）",
     reading: "こじんじょうほうほごほう とくめいかこうじょうほう かめいかこうじょうほう ようはいりょ",
@@ -1167,6 +1250,7 @@ window.TERMS_DATA = [
   },
   {
     id: "poc-crisp-dm",
+    priority: "low",
     category: "AIの歴史・法律・倫理",
     term: "AI開発の進め方（PoC・CRISP-DM）",
     reading: "ぴーおーしー がいねんじっしょう くりすぷでぃーえむ",
@@ -1177,6 +1261,7 @@ window.TERMS_DATA = [
   },
   {
     id: "mean-median-mode",
+    priority: "mid",
     category: "テストの評価・検証",
     term: "平均値・中央値・最頻値",
     reading: "へいきんち ちゅうおうち さいひんち だいひょうち",
@@ -1195,6 +1280,7 @@ window.TERMS_DATA = [
   },
   {
     id: "normal-distribution-sd",
+    priority: "low",
     category: "テストの評価・検証",
     term: "正規分布と標準偏差",
     reading: "せいきぶんぷ ひょうじゅんへんさ がうすぶんぷ",
@@ -1205,6 +1291,7 @@ window.TERMS_DATA = [
   },
   {
     id: "hypothesis-testing-pvalue",
+    priority: "mid",
     category: "テストの評価・検証",
     term: "仮説検定（帰無仮説とp値）",
     reading: "かせつけんてい きむかせつ たいりつかせつ ぴーち ゆういすいじゅん",
@@ -1223,6 +1310,7 @@ window.TERMS_DATA = [
   },
   {
     id: "type1-type2-error",
+    priority: "low",
     category: "テストの評価・検証",
     term: "第1種の過誤・第2種の過誤",
     reading: "だいいっしゅのかご だいにしゅのかご あわてもの ぼんやりもの",
@@ -1240,6 +1328,7 @@ window.TERMS_DATA = [
   },
   {
     id: "expected-value-variance",
+    priority: "low",
     category: "テストの評価・検証",
     term: "期待値と分散",
     reading: "きたいち ぶんさん かくりつへんすう",
@@ -1250,6 +1339,7 @@ window.TERMS_DATA = [
   },
   {
     id: "one-hot-encoding",
+    priority: "mid",
     category: "テストの評価・検証",
     term: "One-Hotエンコーディング",
     reading: "わんほっとえんこーでぃんぐ だみーへんすう",
@@ -1260,6 +1350,7 @@ window.TERMS_DATA = [
   },
   {
     id: "eu-ai-act",
+    priority: "high",
     category: "AIの歴史・法律・倫理",
     term: "EU AI Act（EUのAI規制法）",
     reading: "いーゆーえーあいあくと りすくべーすあぷろーち",
@@ -1279,6 +1370,7 @@ window.TERMS_DATA = [
   },
   {
     id: "ai-guidelines-japan",
+    priority: "mid",
     category: "AIの歴史・法律・倫理",
     term: "AI事業者ガイドライン",
     reading: "えーあいじぎょうしゃがいどらいん にんげんちゅうしん とうめいせい",
@@ -1289,6 +1381,7 @@ window.TERMS_DATA = [
   },
   {
     id: "hiroshima-ai-process",
+    priority: "low",
     category: "AIの歴史・法律・倫理",
     term: "広島AIプロセス",
     reading: "ひろしまえーあいぷろせす じーせぶん",
@@ -1299,6 +1392,7 @@ window.TERMS_DATA = [
   },
   {
     id: "ai-patent-inventor",
+    priority: "mid",
     category: "AIの歴史・法律・倫理",
     term: "AIと特許・発明者",
     reading: "えーあいととっきょ はつめいしゃ じゅぎょうしゃ",
@@ -1309,6 +1403,7 @@ window.TERMS_DATA = [
   },
   {
     id: "unfair-competition-limited-data",
+    priority: "mid",
     category: "AIの歴史・法律・倫理",
     term: "不正競争防止法（限定提供データ）",
     reading: "ふせいきょうそうぼうしほう げんていていきょうでーた えいぎょうひみつ",
@@ -1326,6 +1421,7 @@ window.TERMS_DATA = [
   },
   {
     id: "ai-contract-rights",
+    priority: "low",
     category: "AIの歴史・法律・倫理",
     term: "AI開発の契約と権利の帰属",
     reading: "えーあいかいはつのけいやく けんりのきぞく さいがくしゅうもでる",
@@ -1336,6 +1432,7 @@ window.TERMS_DATA = [
   },
   {
     id: "ai-bias-fairness",
+    priority: "low",
     category: "AIの歴史・法律・倫理",
     term: "AIのバイアスと公平性",
     reading: "えーあいのばいあす こうへいせい あかうんたびりてぃ",
@@ -1346,6 +1443,7 @@ window.TERMS_DATA = [
   },
   {
     id: "deepfake-prompt-injection",
+    priority: "low",
     category: "AIの歴史・法律・倫理",
     term: "ディープフェイク・プロンプトインジェクション",
     reading: "でぃーぷふぇいく ぷろんぷといんじぇくしょん せきゅりてぃりすく",

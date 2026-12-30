@@ -119,11 +119,48 @@
       display: flex;
     }
 
+    .search-kbd-hint {
+      display: none;
+    }
+
+    @media (min-width: 641px) {
+      .search-input {
+        padding-right: 132px;
+      }
+
+      .search-kbd-hint {
+        position: absolute;
+        right: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        color: var(--muted);
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .search-kbd-hint kbd {
+        display: inline-block;
+        padding: 1px 5px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--bg);
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+    }
+
     /* 理解度フィルタ */
     .filter-row {
       display: flex;
       gap: 6px;
       margin-bottom: 10px;
+      transition: opacity 0.15s;
     }
 
     .filter-btn {
@@ -187,6 +224,11 @@
       overflow-x: auto;
       scrollbar-width: none;
       padding-bottom: 2px;
+      transition: opacity 0.15s;
+    }
+
+    .filters-bypassed {
+      opacity: 0.45;
     }
 
     .category-tabs::-webkit-scrollbar {
@@ -222,6 +264,28 @@
       font-size: 12px;
       color: var(--muted);
       margin: 0 0 10px 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-mode-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    mark.search-hl {
+      background: #ffe97d;
+      color: #1f1b08;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
     }
 
     .card-list {
@@ -539,13 +603,14 @@
           type="search"
           id="searchInput"
           class="search-input"
-          placeholder="用語・キーワードで検索（例：回帰、SVM）"
+          placeholder="用語・キーワードで検索（スペース区切り可）"
           autocomplete="off"
         />
+        <span class="search-kbd-hint" aria-hidden="true"><kbd>/</kbd>検索 <kbd>Esc</kbd>消去</span>
         <button type="button" id="searchClear" class="search-clear" aria-label="検索をクリア">×</button>
       </div>
 
-      <div class="filter-row" role="group" aria-label="理解度フィルタ">
+      <div class="filter-row" id="filterRow" role="group" aria-label="理解度フィルタ">
         <button type="button" class="filter-btn active" data-filter="all">すべて</button>
         <button type="button" class="filter-btn" data-filter="unset">未</button>
         <button type="button" class="filter-btn" data-filter="warn">△</button>
@@ -577,6 +642,7 @@
   <script>
     (function () {
       const STORAGE_KEY = "gkentei_cheat_progress_v1";
+      const AUTO_OPEN_LIMIT = 10;
       const terms = Array.isArray(window.TERMS_DATA) ? window.TERMS_DATA : [];
 
       let progress = loadProgress();
@@ -584,10 +650,14 @@
       let onlyHighPriority = false;
       let currentCategory = "すべて";
       let searchQuery = "";
+      let searchTokens = [];
       const openCards = new Set();
+      const searchClosedCards = new Set();
+      const searchOpenedCards = new Set();
 
       const searchInput = document.getElementById("searchInput");
       const searchClear = document.getElementById("searchClear");
+      const filterRow = document.getElementById("filterRow");
       const priorityToggle = document.getElementById("priorityToggle");
       const categoryTabs = document.getElementById("categoryTabs");
       const cardList = document.getElementById("cardList");
@@ -597,6 +667,56 @@
       const modalTitle = document.getElementById("modalTitle");
       const modalFrameWrap = document.getElementById("modalFrameWrap");
       const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+      // ひらがな・カタカナ・全角半角・大文字小文字を統一して検索しやすくする
+      function normalizeText(str) {
+        return String(str || "")
+          .normalize("NFKC")
+          .toLowerCase()
+          .replace(/[\u30a1-\u30f6]/g, (ch) =>
+            String.fromCharCode(ch.charCodeAt(0) - 0x60)
+          );
+      }
+
+      function tokenizeQuery(query) {
+        const normalized = normalizeText(query).trim();
+        if (!normalized) return [];
+        return [...new Set(normalized.split(/\s+/).filter(Boolean))];
+      }
+
+      function extractCompareText(compare) {
+        if (!compare) return "";
+        const parts = [compare.title || ""];
+        if (Array.isArray(compare.headers)) {
+          parts.push(compare.headers.join(" "));
+        }
+        if (Array.isArray(compare.rows)) {
+          compare.rows.forEach((row) => {
+            if (Array.isArray(row)) parts.push(row.join(" "));
+          });
+        }
+        return parts.join(" ");
+      }
+
+      // 検索高速化のために正規化済みインデックスを事前作成
+      const indexedTerms = terms.map((term, origIndex) => {
+        const normTerm = normalizeText(term.term);
+        const normReading = normalizeText(term.reading || "");
+        const normSummary = normalizeText(term.summary || "");
+        const normTrap = normalizeText(term.trap || "");
+        const normCompare = normalizeText(extractCompareText(term.compare));
+        const normAll = [normTerm, normReading, normSummary, normTrap, normCompare].join(" ");
+        return {
+          term,
+          origIndex,
+          normTerm,
+          normReading,
+          normSummary,
+          normTrap,
+          normCompare,
+          normAll
+        };
+      });
 
       function loadProgress() {
         try {
@@ -626,6 +746,16 @@
         statsText.textContent = `全${terms.length}語 ｜ ◎${ok} △${warn} ×${ng}`;
       }
 
+      function clearSearchSilently() {
+        if (!searchQuery && searchTokens.length === 0) return;
+        searchInput.value = "";
+        searchQuery = "";
+        searchTokens = [];
+        searchClosedCards.clear();
+        searchOpenedCards.clear();
+        searchClear.classList.remove("visible");
+      }
+
       function renderCategoryTabs() {
         const categories = ["すべて", ...new Set(terms.map((t) => t.category))];
         categoryTabs.innerHTML = "";
@@ -635,6 +765,7 @@
           btn.className = "cat-tab" + (cat === currentCategory ? " active" : "");
           btn.textContent = cat;
           btn.addEventListener("click", () => {
+            clearSearchSilently();
             currentCategory = cat;
             renderCategoryTabs();
             renderCards();
@@ -643,30 +774,64 @@
         });
       }
 
-      function matchesFilter(term) {
-        if (onlyHighPriority && term.priority !== "high") return false;
+      function hasActiveFilter() {
+        return currentFilter !== "all" || onlyHighPriority || currentCategory !== "すべて";
+      }
 
-        const st = progress[term.id] || "unset";
-        if (currentFilter === "unset" && st !== "unset") return false;
-        if (currentFilter === "warn" && st !== "warn") return false;
-        if (currentFilter === "ng" && st !== "ng") return false;
-
-        if (currentCategory !== "すべて" && term.category !== currentCategory) {
-          return false;
+      function scoreEntry(entry, tokens, fullNormQuery) {
+        for (let i = 0; i < tokens.length; i++) {
+          if (!entry.normAll.includes(tokens[i])) return -1;
         }
 
-        if (searchQuery) {
-          const q = searchQuery.toLowerCase();
-          const haystack = [
-            term.term,
-            term.reading || "",
-            term.summary,
-            term.trap
-          ].join(" ").toLowerCase();
-          if (!haystack.includes(q)) return false;
+        let score = 0;
+        if (entry.normTerm === fullNormQuery) score += 1000;
+        if (entry.normTerm.startsWith(tokens[0]) || entry.normReading.startsWith(tokens[0])) {
+          score += 300;
+        }
+        if (tokens.every((tok) => entry.normTerm.includes(tok))) {
+          score += 200;
         }
 
-        return true;
+        tokens.forEach((tok) => {
+          if (entry.normTerm.includes(tok)) score += 80;
+          if (entry.normReading.includes(tok)) score += 50;
+          if (entry.normSummary.includes(tok)) score += 20;
+          if (entry.normCompare.includes(tok)) score += 15;
+          if (entry.normTrap.includes(tok)) score += 10;
+        });
+
+        if (entry.term.priority === "high") score += 3;
+        return score;
+      }
+
+      function getFilteredTerms() {
+        if (searchTokens.length > 0) {
+          const fullNormQuery = normalizeText(searchQuery).trim();
+          const scored = [];
+          indexedTerms.forEach((entry) => {
+            const score = scoreEntry(entry, searchTokens, fullNormQuery);
+            if (score >= 0) {
+              scored.push({ term: entry.term, score, origIndex: entry.origIndex });
+            }
+          });
+          scored.sort((a, b) => (b.score - a.score) || (a.origIndex - b.origIndex));
+          return scored.map((s) => s.term);
+        }
+
+        return terms.filter((term) => {
+          if (onlyHighPriority && term.priority !== "high") return false;
+
+          const st = progress[term.id] || "unset";
+          if (currentFilter === "unset" && st !== "unset") return false;
+          if (currentFilter === "warn" && st !== "warn") return false;
+          if (currentFilter === "ng" && st !== "ng") return false;
+
+          if (currentCategory !== "すべて" && term.category !== currentCategory) {
+            return false;
+          }
+
+          return true;
+        });
       }
 
       function escapeHtml(str) {
@@ -677,15 +842,97 @@
           .replace(/"/g, "&quot;");
       }
 
-      function buildCompareHtml(compare) {
+      // 表記ゆれを吸収したまま該当文字に黄色マーカーを付ける
+      function highlightText(rawText, tokens) {
+        const text = String(rawText || "");
+        if (!tokens || tokens.length === 0 || !text) {
+          return escapeHtml(text);
+        }
+
+        let normStr = "";
+        const charStarts = [];
+        const charEnds = [];
+        let i = 0;
+
+        while (i < text.length) {
+          const cp = text.codePointAt(i);
+          let step = cp > 0xffff ? 2 : 1;
+          while (i + step < text.length) {
+            const nextCode = text.charCodeAt(i + step);
+            if (
+              nextCode === 0x3099 ||
+              nextCode === 0x309a ||
+              nextCode === 0xff9e ||
+              nextCode === 0xff9f
+            ) {
+              step++;
+            } else {
+              break;
+            }
+          }
+          const origStart = i;
+          const origEnd = i + step;
+          const pieceNorm = normalizeText(text.slice(origStart, origEnd));
+          for (let j = 0; j < pieceNorm.length; j++) {
+            normStr += pieceNorm[j];
+            charStarts.push(origStart);
+            charEnds.push(origEnd);
+          }
+          i = origEnd;
+        }
+
+        const ranges = [];
+        tokens.forEach((tok) => {
+          if (!tok) return;
+          let pos = 0;
+          while (pos < normStr.length) {
+            const found = normStr.indexOf(tok, pos);
+            if (found === -1) break;
+            const start = charStarts[found];
+            const end = charEnds[found + tok.length - 1];
+            if (start !== undefined && end !== undefined && end > start) {
+              ranges.push([start, end]);
+            }
+            pos = found + tok.length;
+          }
+        });
+
+        if (ranges.length === 0) {
+          return escapeHtml(text);
+        }
+
+        ranges.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+        const merged = [ranges[0]];
+        for (let r = 1; r < ranges.length; r++) {
+          const prev = merged[merged.length - 1];
+          const curr = ranges[r];
+          if (curr[0] <= prev[1]) {
+            if (curr[1] > prev[1]) prev[1] = curr[1];
+          } else {
+            merged.push(curr);
+          }
+        }
+
+        let html = "";
+        let cursor = 0;
+        merged.forEach(([start, end]) => {
+          if (start > cursor) html += escapeHtml(text.slice(cursor, start));
+          html += `<mark class="search-hl">${escapeHtml(text.slice(start, end))}</mark>`;
+          cursor = end;
+        });
+        if (cursor < text.length) html += escapeHtml(text.slice(cursor));
+        return html;
+      }
+
+      function buildCompareHtml(compare, tokens) {
         if (!compare) return "";
-        const headers = compare.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+        const headers = compare.headers.map((h) => `<th>${highlightText(h, tokens)}</th>`).join("");
         const rows = compare.rows
-          .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+          .map((row) => `<tr>${row.map((cell) => `<td>${highlightText(cell, tokens)}</td>`).join("")}</tr>`)
           .join("");
         return `
           <div class="compare-wrap">
-            <div class="compare-title">${escapeHtml(compare.title)}</div>
+            <div class="compare-title">${highlightText(compare.title, tokens)}</div>
             <table class="compare-table">
               <thead><tr>${headers}</tr></thead>
               <tbody>${rows}</tbody>
@@ -695,8 +942,22 @@
       }
 
       function renderCards() {
-        const filtered = terms.filter(matchesFilter);
-        resultCount.textContent = `表示中：${filtered.length}件${onlyHighPriority ? "（★超頻出のみ）" : ""}`;
+        const isSearching = searchTokens.length > 0;
+        filterRow.classList.toggle("filters-bypassed", isSearching);
+        categoryTabs.classList.toggle("filters-bypassed", isSearching);
+
+        const filtered = getFilteredTerms();
+        const autoExpand = isSearching && filtered.length > 0 && filtered.length <= AUTO_OPEN_LIMIT;
+
+        if (isSearching) {
+          const bypassNote = hasActiveFilter()
+            ? `<span class="search-mode-badge">絞り込み一時オフ・全${terms.length}語から検索中</span>`
+            : `<span class="search-mode-badge">全${terms.length}語から検索中</span>`;
+          resultCount.innerHTML = `<span>ヒット：${filtered.length}件</span>${bypassNote}`;
+        } else {
+          resultCount.textContent = `表示中：${filtered.length}件${onlyHighPriority ? "（★超頻出のみ）" : ""}`;
+        }
+
         cardList.innerHTML = "";
 
         if (filtered.length === 0) {
@@ -706,7 +967,9 @@
 
         filtered.forEach((item) => {
           const st = progress[item.id] || "";
-          const isOpen = openCards.has(item.id);
+          const isOpen = isSearching
+            ? (autoExpand ? !searchClosedCards.has(item.id) : searchOpenedCards.has(item.id))
+            : openCards.has(item.id);
           const priorityBadge = item.priority === "high" ? `<span class="priority-badge">超頻出</span>` : "";
 
           const card = document.createElement("article");
@@ -717,7 +980,7 @@
               <div class="term-title-wrap">
                 <span class="chevron">▶</span>
                 ${priorityBadge}
-                <span class="term-name">${escapeHtml(item.term)}</span>
+                <span class="term-name">${highlightText(item.term, searchTokens)}</span>
               </div>
               <div class="status-group">
                 <button type="button" class="status-btn ${st === "ok" ? "selected" : ""}" data-val="ok" aria-label="理解した">◎</button>
@@ -727,12 +990,12 @@
             </div>
             <div class="card-body">
               <div class="section-label">ひとこと定義</div>
-              <p class="summary-text">${escapeHtml(item.summary)}</p>
+              <p class="summary-text">${highlightText(item.summary, searchTokens)}</p>
               <div class="trap-box">
                 <span class="trap-title">混同・ひっかけ注意</span>
-                ${escapeHtml(item.trap)}
+                ${highlightText(item.trap, searchTokens)}
               </div>
-              ${buildCompareHtml(item.compare)}
+              ${buildCompareHtml(item.compare, searchTokens)}
               ${item.movie ? `<div class="inline-movie-wrap"></div>` : ""}
             </div>
           `;
@@ -745,6 +1008,7 @@
               if (!wrap.querySelector("iframe")) {
                 const iframe = document.createElement("iframe");
                 iframe.className = "inline-movie-frame";
+                iframe.loading = "lazy";
                 iframe.src = item.movie;
                 iframe.title = item.term + " 図解アニメ";
                 iframe.addEventListener("load", () => {
@@ -771,13 +1035,24 @@
 
           const header = card.querySelector(".card-header");
           const toggleCard = () => {
-            if (openCards.has(item.id)) {
-              openCards.delete(item.id);
+            const currentlyOpen = card.classList.contains("open");
+            if (currentlyOpen) {
+              if (isSearching) {
+                if (autoExpand) searchClosedCards.add(item.id);
+                else searchOpenedCards.delete(item.id);
+              } else {
+                openCards.delete(item.id);
+              }
               card.classList.remove("open");
               header.setAttribute("aria-expanded", "false");
               syncInlineMovie(false);
             } else {
-              openCards.add(item.id);
+              if (isSearching) {
+                if (autoExpand) searchClosedCards.delete(item.id);
+                else searchOpenedCards.add(item.id);
+              } else {
+                openCards.add(item.id);
+              }
               card.classList.add("open");
               header.setAttribute("aria-expanded", "true");
               syncInlineMovie(true);
@@ -842,6 +1117,7 @@
 
       document.querySelectorAll(".filter-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          clearSearchSilently();
           currentFilter = btn.dataset.filter;
           document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
@@ -850,24 +1126,67 @@
       });
 
       priorityToggle.addEventListener("click", () => {
+        clearSearchSilently();
         onlyHighPriority = !onlyHighPriority;
         priorityToggle.classList.toggle("active", onlyHighPriority);
         priorityToggle.setAttribute("aria-pressed", onlyHighPriority ? "true" : "false");
         renderCards();
       });
 
-      searchInput.addEventListener("input", () => {
+      function applySearchInput(scrollToTop) {
         searchQuery = searchInput.value.trim();
+        searchTokens = tokenizeQuery(searchQuery);
+        searchClosedCards.clear();
+        searchOpenedCards.clear();
         searchClear.classList.toggle("visible", searchQuery.length > 0);
         renderCards();
+        if (scrollToTop) {
+          window.scrollTo(0, 0);
+        }
+      }
+
+      searchInput.addEventListener("input", () => {
+        applySearchInput(true);
       });
 
       searchClear.addEventListener("click", () => {
         searchInput.value = "";
-        searchQuery = "";
-        searchClear.classList.remove("visible");
-        renderCards();
+        applySearchInput(true);
         searchInput.focus();
+      });
+
+      // PC本番向けキーボード操作（/ で検索フォーカス、Esc で検索クリア）
+      document.addEventListener("keydown", (e) => {
+        if (e.isComposing) return;
+
+        if (e.key === "Escape") {
+          if (movieModal.classList.contains("open")) {
+            closeMovieModal();
+            return;
+          }
+          if (searchInput.value.length > 0) {
+            e.preventDefault();
+            searchInput.value = "";
+            applySearchInput(true);
+            searchInput.focus();
+          } else if (document.activeElement !== searchInput) {
+            searchInput.focus();
+          }
+          return;
+        }
+
+        if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const tag = document.activeElement && document.activeElement.tagName;
+          const isTyping =
+            tag === "INPUT" ||
+            tag === "TEXTAREA" ||
+            (document.activeElement && document.activeElement.isContentEditable);
+          if (!isTyping) {
+            e.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+          }
+        }
       });
 
       updateStats();

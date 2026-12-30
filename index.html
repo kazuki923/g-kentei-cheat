@@ -56,10 +56,18 @@
 
     .title-row {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .app-title {
@@ -68,6 +76,29 @@
       color: var(--accent);
       margin: 0;
       letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .help-btn {
+      height: 26px;
+      padding: 0 9px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      transition: background 0.15s;
+    }
+
+    .help-btn:active {
+      background: #dce8f2;
     }
 
     .stats-text {
@@ -587,6 +618,132 @@
       border: none;
       display: block;
     }
+
+    /* 使い方モーダル */
+    .modal-sheet.help-sheet {
+      max-width: 520px;
+      height: auto;
+      max-height: 85vh;
+    }
+
+    .help-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px 22px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .help-section {
+      margin-bottom: 18px;
+    }
+
+    .help-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .help-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--accent-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .help-section-title.exam {
+      color: #8a4b00;
+      border-bottom-color: #f3d79e;
+    }
+
+    .help-flow {
+      background: var(--accent-soft);
+      border: 1px solid #d5e3ef;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.55;
+    }
+
+    .help-flow-label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .help-list li {
+      margin-bottom: 8px;
+    }
+
+    .help-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .help-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .help-kbd-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .help-kbd-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 6px;
+    }
+
+    .help-kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid #cfc9bc;
+      border-radius: 4px;
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .help-tip-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--trap-bg);
+      border-left: 3px solid var(--trap-border);
+      border-radius: 6px;
+      font-size: 13px;
+      color: #4a3810;
+    }
+
+    .help-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -594,7 +751,10 @@
   <header class="sticky-header">
     <div class="header-inner">
       <div class="title-row">
-        <h1 class="app-title">G検定 チートブック</h1>
+        <div class="title-left">
+          <h1 class="app-title">G検定 チートブック</h1>
+          <button type="button" id="helpBtn" class="help-btn" aria-haspopup="dialog" aria-controls="helpModal">？ 使い方</button>
+        </div>
         <span class="stats-text" id="statsText">読み込み中...</span>
       </div>
 
@@ -638,6 +798,75 @@
     </div>
   </div>
 
+  <!-- 使い方モーダル -->
+  <div class="modal-backdrop" id="helpModal" aria-hidden="true">
+    <div class="modal-sheet help-sheet" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="modal-bar">
+        <h2 class="modal-title" id="helpModalTitle">このチートブックの使い方</h2>
+        <button type="button" class="modal-close" id="helpCloseBtn">閉じる ✕</button>
+      </div>
+      <div class="help-body">
+        <section class="help-section">
+          <h3 class="help-section-title exam">⚡ 試験本番での使い方（1問35〜45秒の勝負！）</h3>
+
+          <div class="help-flow">
+            <span class="help-flow-label">本番の基本ループ（これで最速！）</span>
+            ① 問題文のキーワードを1〜2語入力 → ② 自動で開いたカードの「黄色マーカー」を見る → ③ <span class="help-kbd">Esc</span> で消して次の問題へ
+          </div>
+
+          <ul class="help-list">
+            <li>
+              <strong>長い文章ではなく「特徴的な単語」を1〜2語だけ打つ</strong>
+              <span class="help-sub">例：「過学習 対策」「依拠性」「30条の4」「SVM」など。比較表の中身まで検索に引っかかります。</span>
+            </li>
+            <li>
+              <strong>変換や大文字は気にせず雑に打ってOK</strong>
+              <span class="help-sub">ひらがな／カタカナ、全角／半角、大文字／小文字の違いは自動で吸収します（例：「ろじすてぃっく」「ｓｖｍ」でもOK）。スペース区切りで複数ワード絞り込みも可能です。</span>
+            </li>
+            <li>
+              <strong>見る順番は「黄色マーカー」→「混同・ひっかけ注意」→「比較表」</strong>
+              <span class="help-sub">ヒットが10件以下ならカードが自動で開き、用語名に一致したものが一番上に出ます。選択肢で迷ったらオレンジ枠の「ひっかけ注意」と比較表を見ると一発で切れます。</span>
+            </li>
+            <li>
+              <strong>「×」やカテゴリ絞り込みのまま検索しても大丈夫</strong>
+              <span class="help-sub">検索欄に文字を入れた瞬間は、絞り込みを自動で一時オフにして全用語から探します（文字を消すと元の絞り込みに戻ります）。</span>
+            </li>
+          </ul>
+
+          <div class="help-kbd-box">
+            <div class="help-kbd-box-title">⌨️ PC受験で爆速になるコツ（マウス不要）</div>
+            <div>・試験画面とこのページを<strong>左右に並べて表示</strong>しておくとスムーズ</div>
+            <div>・<span class="help-kbd">/</span> キー：どこを見ていても一発で検索欄へ移動</div>
+            <div>・<span class="help-kbd">Esc</span> キー：検索文字を一発で消して、すぐ次の単語を入力</div>
+          </div>
+
+          <div class="help-tip-box">
+            <strong>⏱️ 本番の見切りルール：</strong>検索して <strong>10〜15秒</strong> で答えが出なければ深追いせず、いちばん近そうな選択肢を選んで次の問題へ進みましょう！
+          </div>
+        </section>
+
+        <section class="help-section">
+          <h3 class="help-section-title">📖 普段の勉強の進め方</h3>
+          <ul class="help-list">
+            <li>
+              <strong>1周目は「★超頻出」からスタート</strong>
+              <span class="help-sub">まず出やすい重要用語だけにしぼって全体像をつかみます。</span>
+            </li>
+            <li>
+              <strong>読んだら右側の「◎ / △ / ×」で理解度を記録</strong>
+              <span class="help-sub">◎＝覚えた、△＝あいまい、×＝苦手。タップするだけで自動保存されます。</span>
+            </li>
+            <li>
+              <strong>2周目以降は「未」「△」「×」だけで苦手つぶし</strong>
+              <span class="help-sub">上部のボタンで苦手な用語だけ表示し、スキマ時間に繰り返し確認できます。</span>
+            </li>
+          </ul>
+          <p class="help-note">※「◎ / △ / ×」の記録は、いま使っている端末・ブラウザごとに保存されます（iPhone と PC では別々に保存されます）。</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
   <script src="data/terms.js?v=20261230b"></script>
   <script>
     (function () {
@@ -667,6 +896,9 @@
       const modalTitle = document.getElementById("modalTitle");
       const modalFrameWrap = document.getElementById("modalFrameWrap");
       const modalCloseBtn = document.getElementById("modalCloseBtn");
+      const helpBtn = document.getElementById("helpBtn");
+      const helpModal = document.getElementById("helpModal");
+      const helpCloseBtn = document.getElementById("helpCloseBtn");
 
       // ひらがな・カタカナ・全角半角・大文字小文字を統一して検索しやすくする
       function normalizeText(str) {
@@ -1155,11 +1387,33 @@
         searchInput.focus();
       });
 
-      // PC本番向けキーボード操作（/ で検索フォーカス、Esc で検索クリア）
+      function openHelpModal() {
+        helpModal.classList.add("open");
+        helpModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeHelpModal() {
+        helpModal.classList.remove("open");
+        helpModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+
+      helpBtn.addEventListener("click", openHelpModal);
+      helpCloseBtn.addEventListener("click", closeHelpModal);
+      helpModal.addEventListener("click", (e) => {
+        if (e.target === helpModal) closeHelpModal();
+      });
+
+      // PC本番向けキーボード操作（/ で検索フォーカス、Esc でモーダル閉じ・検索クリア）
       document.addEventListener("keydown", (e) => {
         if (e.isComposing) return;
 
         if (e.key === "Escape") {
+          if (helpModal.classList.contains("open")) {
+            closeHelpModal();
+            return;
+          }
           if (movieModal.classList.contains("open")) {
             closeMovieModal();
             return;
@@ -1176,6 +1430,9 @@
         }
 
         if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (helpModal.classList.contains("open") || movieModal.classList.contains("open")) {
+            return;
+          }
           const tag = document.activeElement && document.activeElement.tagName;
           const isTyping =
             tag === "INPUT" ||

@@ -3591,5 +3591,607 @@ window.TERMS_DATA = [
     trap: "モデル単体の精度ばかり追うと、データパイプラインの複雑化（CACE原則：1つ変えると全部変わる）で運用が破綻するため、MLOpsによる継続管理が不可欠です！",
     compare: null,
     movie: ""
+  },
+  {
+    id: "bptt-rnn",
+    priority: "mid",
+    category: "ディープラーニング基礎",
+    term: "BPTT（時間方向の誤差逆伝播法）",
+    reading: "びーぴーてぃーてぃー じかんほうこう ごさぎゃくでんぱ あーるえぬえぬ",
+    summary: "RNNなどの時系列モデルで、過去の時刻へさかのぼりながら誤差を逆伝播させて重みを更新する学習方法（Backpropagation Through Time）。",
+    trap: "文章が長くなると時間をさかのぼる回数が増えるため、勾配が0に消える「勾配消失」や無限に膨らむ「勾配爆発」が起きやすいのが弱点です（途中で打ち切るTruncated BPTTもよく使われます）。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "teacher-forcing",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "Teacher Forcing（教師強制）",
+    reading: "てぃーちゃーふぉーしんぐ きょうしきょうせい でこーだー あーるえぬえぬ",
+    summary: "Seq2Seqなどの文章生成モデルの学習時に、1つ前の時刻でAIが出した予測（間違っているかもしれない単語）ではなく、「本物の正解単語」を次の入力として与えて学習を安定・高速化する手法。",
+    trap: "学習時は正解をもらえるのに推論（本番）時は自分の予測を次の入力にするため、学習と本番のギャップ（Exposure Bias）が起きる点に注意！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "adamw-nesterov",
+    priority: "mid",
+    category: "ディープラーニング基礎",
+    term: "AdamW と Nesterov（NAG）",
+    reading: "あだむだぶりゅー ねすてろふ さいてきか うぇいとでぃけい",
+    summary: "定番最適化手法の進化版。従来のAdamではL2正則化（Weight Decay）がうまく効かない問題を修正し、LLMやViTで標準採用されているのが【AdamW】。Momentumの「勢いで行きすぎる」欠点を、一歩先の勾配を先読みして抑えるのが【Nesterov（NAG）】です。",
+    trap: "「現在のLLM（Transformer）の標準オプティマイザは？」と聞かれたら【AdamW】が鉄板です！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "roi-pooling-align",
+    priority: "mid",
+    category: "画像認識（CNN）",
+    term: "RoI Pooling と RoI Align",
+    reading: "あーるおーあいぷーりんぐ あーるおーあいあらいん ますくあーるしーえぬえぬ ふぁすたー",
+    summary: "物体検出の2段階手法で、大きさの違う候補領域（RoI）を固定サイズに揃える処理。整数に丸めて少し位置ズレが起きるのが【RoI Pooling（Faster R-CNN）】、双線形補間を使って丸め誤差をなくしピクセル単位の精度を出したのが【RoI Align（Mask R-CNN）】です。",
+    trap: "【あべこべ注意！】座標を整数に切り捨て（量子化）してズレるのは RoI Pooling、ズレを解消してセグメンテーションを可能にしたのが【RoI Align】です！",
+    compare: {
+      title: "RoI Pooling vs RoI Align",
+      headers: ["手法", "座標の扱い", "採用モデル"],
+      rows: [
+        ["RoI Pooling", "整数に丸める（位置ズレが起きる）", "Faster R-CNN"],
+        ["RoI Align", "双線形補間でそのまま計算（ズレなし）", "Mask R-CNN"]
+      ]
+    },
+    movie: ""
+  },
+  {
+    id: "spp-pyramid-pooling",
+    priority: "low",
+    category: "画像認識（CNN）",
+    term: "Spatial Pyramid Pooling（SPP）",
+    reading: "すぺーしゃるぴらみっどぷーりんぐ えすぴーぴー がぞうさいず",
+    summary: "CNNの途中に複数サイズの格子（1×1、2×2、4×4など）のプーリングを並べることで、どんな縦横サイズの画像が入力されても全結合層へ固定長のベクトルを渡せるようにした技術。",
+    trap: "R-CNNを高速化したSPP-netで導入され、物体の大きさの違い（マルチスケール）にも強くなります。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "fpn-feature-pyramid",
+    priority: "mid",
+    category: "画像認識（CNN）",
+    term: "FPN（Feature Pyramid Network）",
+    reading: "えふぴーえぬ ふぃーちゃーぴらみっど とくちょうぴらみっど しょうぶったい",
+    summary: "CNNの浅い層（細かい位置情報はあるが意味は浅い）と深い層（意味は高度だが解像度が粗い）を上から下へつなぎ合わせて融合し、大きい物体も小さい物体も高精度に検出できるようにした構造。",
+    trap: "「小さい物体の検出が苦手」という弱点を克服するため、最新の物体検出やセグメンテーションで標準的に使われます！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "deformable-conv",
+    priority: "low",
+    category: "画像認識（CNN）",
+    term: "Deformable Convolution（変形可能畳み込み）",
+    reading: "でぃふぉーまぶるこんぼりゅーしょん へんけいかのうたたみこみ",
+    summary: "普通の畳み込みの正方形（3×3など）のサンプリング位置を固定せず、画像内の物体の形や傾きに合わせて「見るマス目の位置（オフセット）」自体をAIが学習して柔軟に変形させる手法。",
+    trap: "幾何学的な変形（カメラの角度変化や曲がった物体）に強くなるのが特徴です。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "layer-norm-rmsnorm",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "RMSNorm（Root Mean Square Normalization）",
+    reading: "あーるえむえすのーむ れいやーのーまらいぜーしょん らま",
+    summary: "Transformerで定番のLayer Normalizationから「平均を引く計算（中心化）」を省略し、二乗平均平方根（RMS）で割るだけにして高速化した正規化手法。",
+    trap: "LLaMAなど多くの最新LLMでは、LayerNormと同じ精度を保ちつつ計算が軽い【RMSNorm】が採用されています！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "swiglu-activation",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "SwiGLU（LLMの最新活性化関数）",
+    reading: "すいぐる かっせいかかんすう らま じーいーえるゆー",
+    summary: "Swish（SiLU）関数とゲート機構（GLU）を組み合わせた活性化関数。GELUやReLUよりも高い性能が出やすく、LLaMAやPaLMなど現代の主要LLMで標準採用されています。",
+    trap: "ゲート機構のために線形層が1つ増えるため、中間層の次元数を少し調整してパラメータ数を合わせる工夫がされます。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "gradient-vanishing-exploding-summary",
+    priority: "high",
+    category: "ディープラーニング基礎",
+    term: "勾配消失 vs 勾配爆発（原因と対策一覧）",
+    reading: "こうばいしょうしつ こうばいばくはつ たいさく れる くりっぴんぐ",
+    summary: "誤差逆伝播で勾配が1未満を掛け続けて0になるのが【勾配消失】（学習が進まない）、1より大きい数を掛け続けて無限大になるのが【勾配爆発】（重みがNaNになって壊れる）です。",
+    trap: "【あべこべ注意！】勾配クリッピングは「勾配爆発」の対策であり、勾配消失には効きません！逆にReLUやResNetのスキップ結合は「勾配消失」の対策です。",
+    compare: {
+      title: "勾配消失 vs 勾配爆発",
+      headers: ["現象", "原因", "主な対策"],
+      rows: [
+        ["勾配消失（0に消える）", "シグモイド関数の多用・層が深すぎ", "ReLU、ResNet、LSTM/GRU、BatchNorm、He初期値"],
+        ["勾配爆発（∞に発散）", "重みが大きすぎ・長いRNN", "勾配クリッピング、Weight Decay、学習率を下げる"]
+      ]
+    },
+    movie: ""
+  },
+  {
+    id: "weight-tying",
+    priority: "low",
+    category: "生成AI・言葉の処理",
+    term: "Weight Tying（重み共有）",
+    reading: "うぇいとたいんぐ おもみきょうゆう えんべでぃんぐ",
+    summary: "言語モデルの「入力の単語埋め込み層（Embedding）」と「最後の単語予測出力層」で同じ重み行列を共有して使い回すテクニック。",
+    trap: "語彙数が多いと入出力の重みだけで巨大になるため、重み共有によってパラメータ数を大幅に削減し学習も安定させます。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "autoencoder-denoising-sparse",
+    priority: "mid",
+    category: "ディープラーニング基礎",
+    term: "積層・デノイジング・スパースオートエンコーダ",
+    reading: "せきそう でのいじんぐ すぱーす おーとえんこーだ ざつおん",
+    summary: "オートエンコーダの3つの発展形。何段も重ねて事前学習する【積層（Stacked）】、わざとノイズを混ぜた入力から元の綺麗なデータを復元させて頑健にする【デノイジング（Denoising）】、隠れ層のニューロンがほとんど0になるよう制限する【スパース（Sparse）】です。",
+    trap: "「入力にノイズを加えて元に戻す＝デノイジング」「隠れ層をスカスカ（一部だけ発火）にする＝スパース」と名前と役割を結びつけましょう！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "gan-variants-dcgan-cyclegan",
+    priority: "high",
+    category: "生成AI・言葉の処理",
+    term: "DCGAN・Conditional GAN・CycleGAN・StyleGAN",
+    reading: "でぃーしーがん こんてぃしょなるがん さいくるがん すたいるがん",
+    summary: "GANの代表的な発展モデル4選。CNNを導入した【DCGAN】、「数字の7を作って」のように条件ラベルを指定できる【Conditional GAN】、ペア画像なしで「馬⇔シマウマ」を相互変換する【CycleGAN】、顔の輪郭や髪型などスタイルごとに制御する高画質な【StyleGAN】です。",
+    trap: "【試験の定番】「ペア（対応する2枚）のデータがなくても変換できる」のが【CycleGAN（サイクル一貫性損失を使う）】の最大の特徴です！",
+    compare: {
+      title: "GANの代表バリエーション 4選",
+      headers: ["モデル", "特徴・強み"],
+      rows: [
+        ["DCGAN", "GANにCNN（畳み込み）を組み込んで安定化"],
+        ["Conditional GAN", "クラスラベルなどの条件を指定して生成"],
+        ["CycleGAN", "ペア画像なしでドメイン変換（馬⇔シマウマ）"],
+        ["StyleGAN", "スタイル単位の制御で超リアルな顔などを生成"]
+      ]
+    },
+    movie: ""
+  },
+  {
+    id: "wasserstein-gan-wgan",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "WGAN（Wasserstein GAN）と モード崩壊対策",
+    reading: "だぶりゅーがん わっさーしゅたいん もーどほうかい くりてぃっく",
+    summary: "普通のGANで起きやすい「同じような画像ばかり作って多様性がなくなる（モード崩壊）」や勾配消失を防ぐため、分布のズレを測る距離として「Earth Mover's Distance（Wasserstein距離）」を導入したGAN。",
+    trap: "識別器（Discriminator）が0〜1の確率ではなく連続値スコアを出すようになり（Criticと呼ぶ）、学習の安定性が大きく向上しました。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "contrastive-learning-simclr",
+    priority: "mid",
+    category: "ディープラーニング基礎",
+    term: "対照学習（Contrastive Learning：SimCLR・MoCo）",
+    reading: "たいしょうがくしゅう しむくら もこ じこきょうしありがくしゅう",
+    summary: "ラベルなし画像だけで賢い特徴を学ぶ自己教師あり学習の代表手法。同じ画像に別の加工（切り抜き・色変え）をしたペア（正例）は近くに、別の画像（負例）は遠くに配置するよう学習します。",
+    trap: "SimCLRはバッチ内の他の画像をすべて負例にするため「大きなバッチサイズ」が必要で、MoCoはキューとモーメンタムエンコーダで省メモリ化したのが違いです！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "td-learning-monte-carlo",
+    priority: "high",
+    category: "強化学習",
+    term: "モンテカルロ法 vs TD学習（時間差分学習）",
+    reading: "もんてかるろほう てぃーでぃーがくしゅう じかんさぶんがくしゅう ぶーとすとらっぷ",
+    summary: "強化学習で価値を学ぶ2大アプローチ。ゲームの「最後まで終わってから（エピソード終了後）」実際の合計報酬を使って更新するのが【モンテカルロ法】、最後まで待たずに「1歩進むごとに次の予測値を使って（ブートストラップ）」こまめに更新するのが【TD学習】です。",
+    trap: "【あべこべ注意！】「1ステップごとに更新できる」のがTD学習（Q学習やSARSAの基本）、「ゴールまで終わらないと更新できない」のがモンテカルロ法（REINFORCEの基本）です！",
+    compare: {
+      title: "モンテカルロ法 vs TD学習",
+      headers: ["手法", "いつ更新する？", "特徴"],
+      rows: [
+        ["モンテカルロ法", "エピソード終了後（ゴール後）", "バイアスなし・終わりがない課題に使えない"],
+        ["TD学習", "1ステップごと（途中でも更新）", "終わりがない連続課題にも使える（Q学習・SARSA）"]
+      ]
+    },
+    movie: ""
+  },
+  {
+    id: "bellman-equation",
+    priority: "mid",
+    category: "強化学習",
+    term: "ベルマン方程式（価値の漸化式）",
+    reading: "べるまんほうていしき かちかんすう わりびきりつ",
+    summary: "「現在の状態の価値 ＝ 今すぐもらえる報酬 ＋ 割引率γ × 次の状態の価値」という、強化学習の価値計算の土台となる関係式。",
+    trap: "現在の価値を「1歩先の価値」を使って再帰的に表すため、動的計画法やTD学習・Q学習のすべての数式のベースになっています！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "eligibility-trace-td-lambda",
+    priority: "low",
+    category: "強化学習",
+    term: "TD(λ) と 適格度トレース",
+    reading: "てぃーでぃーらむだ てきかくどとれーす もんてかるろ",
+    summary: "1歩先だけ見る「TD(0)」と、最後まで見る「モンテカルロ法（TD(1)）」の中間をパラメータλ（0〜1）でつなぐ手法。直近に訪れた状態ほど報酬の責任を強く割り当てる仕組みを「適格度トレース」と呼びます。",
+    trap: "λ=0なら普通の1ステップTD学習、λ=1ならモンテカルロ法と同じになります！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "in-context-learning",
+    priority: "high",
+    category: "生成AI・言葉の処理",
+    term: "In-Context Learning（文脈内学習）",
+    reading: "いんこんてきすとらーにんぐ ぶんみゃくないがくしゅう ぜろしょっと ふゅーしょっと",
+    summary: "モデルの重み（パラメータ）を一切書き換えず、プロンプトの中に例題や指示を書き込むだけでLLMが新しいタスクをこなせるようになる現象（Zero-shot / Few-shot）。",
+    trap: "【ひっかけ注意！】In-Context Learningでは「モデルの重みは更新されない（勾配計算も再学習もしない）」のがファインチューニングとの決定的な違いです！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "instruction-tuning",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "Instruction Tuning（指示チューニング）",
+    reading: "いんすとらくしょんちゅーにんぐ しじちゅーにんぐ えすえふてぃー",
+    summary: "「要約して」「翻訳して」「クイズを出して」など、さまざまな【指示と模範解答のペア】を使ってLLMを追加学習させ、人間の命令に素直に従えるようにする技術（SFTの一種）。",
+    trap: "事前学習だけ終えた素のLLMは「質問に答えず、似たような質問を続きに書いてしまう」ため、指示チューニングで「質問→回答」の対話能力を身につけさせます！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "constitutional-ai-rlaif",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "Constitutional AI と RLAIF",
+    reading: "こんすてぃてゅーしょなるえーあい あーるえるえーあいえふ けんぽう あんぜん",
+    summary: "人間が毎回採点するRLHFはコストが高いため、「AIが守るべき原則リスト（憲法）」をあらかじめ与えて、AI自身に自分の回答を批判・修正・採点させる手法が【Constitutional AI（Anthropic社）】、人間の代わりにAIがフィードバックする強化学習が【RLAIF】です。",
+    trap: "RLHFの「H（Human：人間）」を「AI」に置き換えたのが【RLAIF】です！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "intrinsic-extrinsic-hallucination",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "ハルシネーションの2分類（Intrinsic vs Extrinsic）",
+    reading: "いんとりんじっく えくすとりんじっく はるしねーしょん むじゅん",
+    summary: "ハルシネーションを2つに分ける考え方。渡した資料（ソース文）の内容と【直接矛盾する】嘘を書くのが【Intrinsic（内在的）】、資料に書かれていない事実無根の情報を【勝手に捏造して付け足す】のが【Extrinsic（外在的）】です。",
+    trap: "RAGでも資料の数字を読み間違えて逆のことを言う（Intrinsic）ミスは起き得るため、出典照合が重要です！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "system1-system2-reasoning",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "推論時計算（Test-Time Compute）と System 1 / System 2",
+    reading: "てすとたいむこんぴゅーと しすてむわん しすてむつー すいろんもでる",
+    summary: "人間が直感で即答する思考を【System 1】、時間をかけて論理的に熟考する思考を【System 2】と呼びます。OpenAI o1などの推論モデルは、回答を出す前に「思考トークン」で試行錯誤する【Test-Time Compute（推論時計算量）】を増やすことで、数学やプログラミングの難問を解きます。",
+    trap: "「モデルサイズ（学習時）を大きくする」だけでなく「答える前に考える時間（推論時）を増やす」新しいスケーリング則が注目されています！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "multimodal-vlm-ocr",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "VLM（Vision-Language Model）と構造",
+    reading: "ぶいえるえむ びじょんらんげーじもでる まるちもーだる ぷろじぇくたー",
+    summary: "画像を見て言葉で答えられるAI（GPT-4oやGemini、LLaVAなど）。一般に「画像を特徴ベクトルにするVision Encoder（CLIP等）」＋「画像の言語空間への変換器（Projector）」＋「LLM」をつないで作られます。",
+    trap: "画像とテキストを両方扱うだけでなく、表・グラフ・PDFの読み取り（Document AI）でも中心的な役割を果たしています。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "agent-memory-planning",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "AIエージェントの3要素（計画・メモリ・ツール）",
+    reading: "えーあいえーじぇんと ぷらんにんぐ めもり つーる じりつ",
+    summary: "自律的にゴールを達成するAIエージェントの核となる3機能。手順を分解して立てる【Planning（計画）】、会話履歴（短期記憶）やベクトルDB（長期記憶）を保つ【Memory】、検索やコード実行を行う【Tools】です。",
+    trap: "単なるチャットボット（1問1答）と違い、失敗したら計画を修正してやり直す（Reflection / 反省）ループを持つのがエージェントの特徴です！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "quantization-awq-gptq",
+    priority: "mid",
+    category: "生成AI・言葉の処理",
+    term: "量子化手法（PTQ・QAT・AWQ・GPTQ）",
+    reading: "りょうしか ぴーてぃーきゅー きゅーえーてぃー えーだぶりゅーきゅー じーぴーてぃーきゅー",
+    summary: "モデルの重みを32bitから4bit/8bitに軽くする量子化の手法。学習後にそのまま変換する手軽な【PTQ（学習後量子化）】、量子化の誤差を見込んで再学習しながら縮める高精度な【QAT（量子化認識学習）】、LLM向けの代表PTQ手法である【GPTQ】や【AWQ】があります。",
+    trap: "【あべこべ注意！】精度劣化が最も少ないのは【QAT】（ただし学習コストが高い）、学習なしでサクッと縮められるのが【PTQ（GPTQ・AWQ）】です！",
+    compare: {
+      title: "PTQ vs QAT（量子化の2方式）",
+      headers: ["手法", "タイミング", "特徴"],
+      rows: [
+        ["PTQ（GPTQ・AWQ等）", "学習が終わった後", "再学習不要で手軽・少し精度が落ちやすい"],
+        ["QAT", "学習中（量子化を織り込んで学習）", "再学習の手間はあるが精度劣化が最小"]
+      ]
+    },
+    movie: ""
+  },
+  {
+    id: "context-caching-long-context",
+    priority: "low",
+    category: "生成AI・言葉の処理",
+    term: "Context Caching（コンテキストキャッシュ）",
+    reading: "こんてきすときゃっしゅ ろんぐこんてきすと えーぴーあい",
+    summary: "何万文字もの大量の資料やシステムプロンプトを毎回LLMに送り直すと料金も時間もかかるため、一度読み込ませた長い前提情報をサーバー側に保存（キャッシュ）して再利用する仕組み。",
+    trap: "RAGと違い「丸ごと全部の資料をプロンプトに入れて質問する」ときにコストを劇的に下げる技術です。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "eigenvalue-eigenvector",
+    priority: "mid",
+    category: "テストの評価・検証",
+    term: "固有値 と 固有ベクトル（PCAの土台）",
+    reading: "こゆうち こゆうべくとる しゅせいぶんぶんせき ぴーしーえー",
+    summary: "行列を掛けても向きが変わらず「長さ（倍率）だけ変わる特別な矢印」が【固有ベクトル】、その伸び縮みの倍率が【固有値】です。",
+    trap: "主成分分析（PCA）では、データの分散が一番大きい方向（第1主成分）＝【最大の固有値に対応する固有ベクトル】として計算されます！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "svd-matrix-factorization",
+    priority: "mid",
+    category: "テストの評価・検証",
+    term: "特異値分解（SVD）と 行列分解",
+    reading: "とくいちぶんかい えすぶいでぃー ぎょうれつぶんかい れこめんど",
+    summary: "どんな長方形の行列でも「3つのシンプルな行列の掛け算」に分解する数学手法。次元削減（PCAの計算やLSA）や、Netflixのようなレコメンドの「行列分解（Matrix Factorization）」の土台です。",
+    trap: "固有値分解は「正方形の行列」にしか使えませんが、SVDは「どんな縦横サイズの表（行列）」にも使えるのが強みです！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "statistical-power-beta",
+    priority: "mid",
+    category: "テストの評価・検証",
+    term: "検出力（1 − β）と サンプルサイズ設計",
+    reading: "けんしゅつりょく べーた だいにしゅのかご さっぷるさいず",
+    summary: "仮説検定で「本当に差があるときに、それを正しく『差あり！』と見抜ける確率」が【検出力（1−β）】です（βは第2種の過誤＝見逃しの確率）。",
+    trap: "【試験の定番】検出力を上げる（見逃しを減らす）には「サンプルサイズ（データ数）を増やす」「効果量が大きい」「有意水準αを緩める」ことが効きます！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "t-distribution-f-distribution",
+    priority: "mid",
+    category: "テストの評価・検証",
+    term: "正規分布・t分布・カイ二乗分布・F分布",
+    reading: "せいきぶんぷ てぃーぶんぷ かいにじょうぶんぷ えふぶんぷ じゆうど",
+    summary: "検定で使われる4大確率分布。母分散が未知でサンプル数が少ない平均値の検定に使うのが【t分布】、標準正規分布の2乗和で分散や独立性の検定に使うのが【カイ二乗分布】、2つの分散の比（分散分析）に使うのが【F分布】です。",
+    trap: "t分布はサンプル数（自由度）が増えるとどんどん【標準正規分布】に近づいて一致します！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "p-hacking-publication-bias",
+    priority: "mid",
+    category: "テストの評価・検証",
+    term: "p値ハッキング（p-hacking）と 出版バイアス",
+    reading: "ぴーちはっきんぐ しゅっぱんばいあす さいげんせい",
+    summary: "都合の良い「p < 0.05」が出るまでデータを削ったり条件を変えたり何度も検定を繰り返す不正・悪習慣が【p値ハッキング】。また「有意差が出た成功研究ばかり論文に載り、差が出なかった研究がお蔵入りする」偏りが【出版バイアス】です。",
+    trap: "対策として、実験を始める前に仮説と分析手順を公開登録しておく「事前登録（Pre-registration）」が推奨されています。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "confounding-bias-rct",
+    priority: "high",
+    category: "テストの評価・検証",
+    term: "交絡因子 と ランダム化比較試験（RCT）",
+    reading: "こうらくいんし らんだむかひかくしけん あーるしーてぃー いんがすいろん",
+    summary: "原因と結果の両方に影響を与えて見かけ上の関係（疑似相関）を作り出す裏の要因が【交絡因子】。クジ引きのように無作為にグループ分けして交絡因子の影響を公平に打ち消し、純粋な因果効果を測る最強の実験が【ランダム化比較試験（RCT）】です。",
+    trap: "【試験の定番】A/BテストもWeb上で行うRCTの一種です！ただし現実にはランダム分けできない問題（喫煙実験など）では因果推論手法を使います。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "causal-inference-did-psm",
+    priority: "mid",
+    category: "テストの評価・検証",
+    term: "因果推論（傾向スコアマッチング・差分の差分法 DiD）",
+    reading: "いんがすいろん けいこうすこあ さぶんのさぶんほう でぃーあいでぃー",
+    summary: "実験（RCT）ができない観察データから因果効果を推定する2大手法。条件が似た人同士（例：年齢や年収が同じで施策を受けた人と受けなかった人）をペアにするのが【傾向スコアマッチング】、施策前後の変化量を「受けた群」と「受けなかった群」で引き算して比べるのが【差分の差分法（DiD）】です。",
+    trap: "DiDでは「もし施策がなかったら、両グループは同じ傾きで変化したはず（平行トレンド仮定）」が成り立つことが前提です！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "kernel-density-estimation",
+    priority: "low",
+    category: "テストの評価・検証",
+    term: "カーネル密度推定（KDE）",
+    reading: "かーねるみつどすいてい けーでぃーいー ひすとぐらむ",
+    summary: "ヒストグラム（棒グラフ）のように区切り幅でカクカクせず、各データ点に滑らかな山（カーネル）を置いて足し合わせることで、データの分布を滑らかな曲線で推定する方法。",
+    trap: "バンド幅（山の広がり）を狭くしすぎるとギザギザ（過学習）になり、広くしすぎると特徴が潰れてのっぺりします！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "naive-bayes",
+    priority: "mid",
+    category: "教師あり学習",
+    term: "ナイーブベイズ分類器（単純ベイズ）",
+    reading: "ないーぶべいず たんじゅんべいず すぱむめーる どくりつ",
+    summary: "ベイズの定理を使って「このメールが迷惑メールである確率」などを計算する高速でシンプルな分類手法。",
+    trap: "【名前の由来がひっかけ！】本当は関連し合っている単語どうし（例：「無料」と「当選」）を、計算を簡単にするため「互いに完全に独立である」という強い（ナイーブ＝単純な）仮定を置いて計算するのが特徴です！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "stacking-ensemble",
+    priority: "mid",
+    category: "教師あり学習",
+    term: "スタッキング（Stacking）",
+    reading: "すたっきんぐ あんさんぶるがくしゅう めともでる",
+    summary: "アンサンブル学習の応用技。ランダムフォレスト・SVM・ニューラルネットなど「種類の違う複数のAI（第1段階）」の予測結果を、さらに別のAI（メタモデル：第2段階）に入力して最終判断させる手法。",
+    trap: "バギングやブースティングは通常「同じ種類のモデル（決定木など）」を並べますが、スタッキングは【異なる種類のモデルを組み合わせる】のが特徴です！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "online-learning-bandit",
+    priority: "mid",
+    category: "強化学習",
+    term: "多腕バンディット問題（UCB・トンプソン抽出）",
+    reading: "たわんばんでぃっと ゆーしーびー とんぷそんちゅうしゅつ たんさく かつよう",
+    summary: "スロットマシンのように「どの広告やボタンが一番クリックされるか」を限られた回数で探しながら稼ぐ問題（探索と活用のジレンマ）。試した回数が少ないものにボーナスを足す【UCB】や、確率分布からランダムに引いて選ぶ【トンプソン抽出】が定番です。",
+    trap: "普通の強化学習（MDP）と違い、バンディット問題では「今の行動によって次の状態（場面）が変化する」ことは考えず、1回ごとの報酬最大化に集中します！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "k-fold-stratified-group",
+    priority: "high",
+    category: "テストの評価・検証",
+    term: "層化k分割（Stratified）・Group k-Fold・時系列分割",
+    reading: "そうかけーぶんかつ すとらてぃふぁいど ぐるーぷけーふぉーるど じけいれつぶんかつ",
+    summary: "データの分け方（交差検証）の使い分け。不均衡データで各分割の「正解クラスの比率」を同じに揃えるのが【層化k分割（Stratified k-Fold）】、同じ患者や同じユーザーのデータが訓練とテストに分かれないようまとめるのが【Group k-Fold】、未来を混ぜないのが【時系列分割】です。",
+    trap: "【あべこべ・リーケージ注意！】同じ人の写真が訓練とテストの両方に入ると精度が水増しされるため【Group k-Fold】が必要、時系列データでは通常のk分割はNGで【時系列分割】が必須です！",
+    compare: {
+      title: "交差検証の分け方 使い分け",
+      headers: ["手法", "いつ使う？"],
+      rows: [
+        ["層化k分割 (Stratified)", "不均衡データ（各分割で陽性・陰性の割合を均一化）"],
+        ["Group k-Fold", "同じ人・同じ店舗のデータが複数ある（リーケージ防止）"],
+        ["時系列分割", "株価や売上など時間順序がある（未来で過去を予測しない）"]
+      ]
+    },
+    movie: ""
+  },
+  {
+    id: "feature-importance-permutation-gini",
+    priority: "mid",
+    category: "テストの評価・検証",
+    term: "不純度ベース重要度（MDI） vs Permutation Importance",
+    reading: "ふじゅんどべーすじゅうようど えむでぃーあい ぱーみゅてーしょん じゅうようど",
+    summary: "ランダムフォレストなどで計算できる2つの特徴重要度。木を分岐させたときの不純度の減り具合を足すのが【MDI（不純度ベース）】、テストデータの列をシャッフルして精度の落ち幅を見るのが【Permutation Importance】です。",
+    trap: "MDIは「訓練データだけで計算するため過学習した項目や種類が多いカテゴリ変数を過大評価しやすい」弱点があり、テストデータで測る【Permutation Importance】の方が信頼しやすいです！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "samd-medical-ai",
+    priority: "mid",
+    category: "AIの歴史・法律・倫理",
+    term: "SaMD（プログラム医療機器）と 薬機法",
+    reading: "さむど ぷろぐらむいりょうきき やっきほう しょうにん",
+    summary: "病気の診断支援や治療に使うAIソフトウェアは単体でも「医療機器（SaMD：Software as a Medical Device）」とみなされ、日本で販売・提供するには【薬機法（医薬品医療機器等法）】に基づく承認・認証が必要です。",
+    trap: "医師の診断を補助するSaMDでも、最終的な診断や責任は医師が負うのが原則。また市販後に追加学習して性能が変わり続けるAI向けの審査制度（IDATENなど）も整備されています。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "road-traffic-act-level4",
+    priority: "mid",
+    category: "AIの歴史・法律・倫理",
+    term: "道路交通法の「特定自動運行」（自動運転レベル4）",
+    reading: "とくていじどううんこう どうろこうつうほう れべるよん じどううんてん",
+    summary: "運転者が車内にいない無人自動運転（レベル4）の移動サービスについて、日本では改正道路交通法により【特定自動運行】として定義され、都道府県の公安委員会の許可制のもとで公道走行が可能になりました。",
+    trap: "レベル3（条件付き）までは「運転者（システムが無理なら人が交代）」がいますが、レベル4からは「特定自動運行実施者（運行管理者）」が遠隔監視や事故対応の責任を負います！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "copyright-30-4-examples",
+    priority: "high",
+    category: "AIの歴史・法律・倫理",
+    term: "著作権法30条の4の「OK例・NG例」（文化庁考え方）",
+    reading: "ちょさくけんほう ぶんかちょう こうばい データベース たのしみ",
+    summary: "文化庁の「AIと著作権に関する考え方」で整理された具体例。原則としてAI学習は「著作物に表現された思想・感情を享受（人間が見て楽しむ）しない」ためOKですが、特定の表現をそのまま出力させる目的の追加学習や、AI学習用データベースの販売市場を潰す行為はNGになり得ます。",
+    trap: "【ひっかけ注意！】海賊版サイトと知りながら収集したデータでの学習も問題視されます。また「プロンプトに他人の作品名を書いてそっくりな絵を出させた」場合は生成・利用段階で著作権侵害になりやすいです！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "privacy-law-anonymized-pseudonymized",
+    priority: "high",
+    category: "AIの歴史・法律・倫理",
+    term: "匿名加工情報 vs 仮名加工情報（義務・禁止事項）",
+    reading: "とくめいかこうじょうほう かめいかこうじょうほう だいさんしゃていきょう ないぶぶんせき",
+    summary: "個人情報保護法の2つの加工データ。復元できないレベルまで消して第三者へ渡せるのが【匿名加工情報】、名前をIDに置き換える等で自社内のAI分析にだけ使えるのが【仮名加工情報】です。",
+    trap: "【あべこべ注意！】匿名加工情報は「第三者提供OK（事前公表が必要）」ですが、仮名加工情報は【原則として第三者提供NG（社内分析専用）】！また両方とも「元の本人を特定する行為（再識別）」は禁止です。",
+    compare: {
+      title: "匿名加工情報 vs 仮名加工情報",
+      headers: ["区分", "第三者への提供", "主な用途・義務"],
+      rows: [
+        ["匿名加工情報", "OK（本人同意不要・項目公表は必要）", "外部企業へのデータ販売・共有／復元不可"],
+        ["仮名加工情報", "原則NG（社内利用専用）", "自社内のAI学習・分析／他の情報と照合禁止"]
+      ]
+    },
+    movie: ""
+  },
+  {
+    id: "ai-liability-pl-law",
+    priority: "mid",
+    category: "AIの歴史・法律・倫理",
+    term: "AIによる損害と責任（不法行為・製造物責任法 PL法）",
+    reading: "ふほうこうい せいぞうぶつせきにんほう ぴーえるほう そんがいばいしょう",
+    summary: "AIロボットや自動運転車が事故を起こしたときの法的責任。人間の故意・過失を問うのが民法の【不法行為責任】、製品に「欠陥」があった場合に過失がなくてもメーカーが責任を負うのが【製造物責任法（PL法）】です。",
+    trap: "PL法の対象は原則「動産（形のある製品）」なので、ソフトウェア単体は対象外ですが、AIソフトが組み込まれたロボットや自動車などの「動産」が欠陥で事故を起こせばPL法の対象になります！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "deepfake-defamation-likeness",
+    priority: "mid",
+    category: "AIの歴史・法律・倫理",
+    term: "ディープフェイクと肖像権・パブリシティ権・名誉毀損",
+    reading: "でぃーぷふぇいく しょうぞうけん ぱぶりしてぃけん めいよきそん",
+    summary: "AIで実在の人物の顔や声を勝手に合成するリスク。無断で顔を使われない権利が【肖像権】、有名人の顔や声の「顧客吸引力（商業的価値）」を無断利用されない権利が【パブリシティ権】、社会的評価を下げるウソを広めるのが【名誉毀損】です。",
+    trap: "著作権だけでなく、人格権（肖像権・名誉毀損）やパブリシティ権、不正競争防止法など複数の法律で問題になる点が問われます！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "nist-ai-rmf-iso42001",
+    priority: "mid",
+    category: "AIの歴史・法律・倫理",
+    term: "NIST AI RMF と ISO/IEC 42001（国際標準規格）",
+    reading: "にすと あいえすおー 42001 がばなんす りすくかねじめんと",
+    summary: "AIのリスク管理とガバナンスの国際的な枠組み。米国標準技術研究所が作ったAIリスク管理フレームワークが【NIST AI RMF（Govern・Map・Measure・Manageの4機能）】、世界初のAIマネジメントシステム認証規格が【ISO/IEC 42001】です。",
+    trap: "AIの安全性を「気持ち」ではなく、組織の仕組み（マネジメントシステム）として回すための国際規格として出題されます。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "datasheets-model-cards",
+    priority: "mid",
+    category: "AIの歴史・法律・倫理",
+    term: "Model Cards と Datasheets for Datasets",
+    reading: "もでるかーど でーたしーつ とうめいせい ばいあす",
+    summary: "AIの透明性を高めるための「取扱説明書」。AIモデルの性能・得意不得意・バイアス・想定用途をまとめた説明書が【Model Cards】、学習データセットの収集元・偏り・許諾条件をまとめた説明書が【Datasheets for Datasets】です。",
+    trap: "「モデル＝Model Cards」「データ＝Datasheets」と対応しており、AIの悪用や想定外のバイアスによる事故を防ぐために推奨されています。",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "federated-learning-cross-silo",
+    priority: "low",
+    category: "ディープラーニング基礎",
+    term: "連合学習の2形態（Cross-silo vs Cross-device）",
+    reading: "くろすさいろ くろすでばいす れんごうがくしゅう",
+    summary: "連合学習の2つの実施パターン。数社〜数十社の病院や銀行などが参加するのが【Cross-silo（機関間）】、何百万台もの個人のスマホが参加するのが【Cross-device（端末間）】です。",
+    trap: "Cross-deviceは通信が不安定で途中で離脱する端末が多いため、一部が抜けても学習を続けられる設計が必要です！",
+    compare: null,
+    movie: ""
+  },
+  {
+    id: "green-ai-carbon-footprint",
+    priority: "low",
+    category: "AIの歴史・法律・倫理",
+    term: "Green AI（環境負荷・電力消費の削減）",
+    reading: "ぐりーんえーあい かーぼんふっとぷりんと しょうえね",
+    summary: "計算量と電力を大量に消費してでも精度だけを追う「Red AI」に対し、電力消費・CO2排出量・計算コストの効率（コスパ）も重視するサステナブルなAI研究の考え方。",
+    trap: "モデルの蒸留・量子化・枝刈りや、MoE・LoRAなどの省エネ技術もGreen AIの実現に直結しています！",
+    compare: null,
+    movie: ""
   }
 ];

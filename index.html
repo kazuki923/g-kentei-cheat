@@ -744,6 +744,115 @@
       font-size: 12px;
       color: var(--muted);
     }
+    /* ミニ電卓 */
+    .calc-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .calc-tab {
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .calc-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .calc-panel {
+      display: none;
+    }
+
+    .calc-panel.active {
+      display: block;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .calc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .calc-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .calc-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+
+    .calc-input:focus {
+      border-color: var(--accent);
+    }
+
+    .calc-result-box {
+      background: var(--accent-soft);
+      border: 1px solid #c5d7e8;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .calc-result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 5px 0;
+      border-bottom: 1px dashed #c5d7e8;
+      font-size: 13px;
+    }
+
+    .calc-result-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .calc-result-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .calc-result-val.highlight {
+      color: var(--ok);
+      font-size: 19px;
+    }
+
+    .calc-formula-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
@@ -754,6 +863,7 @@
         <div class="title-left">
           <h1 class="app-title">G検定 チートブック</h1>
           <button type="button" id="helpBtn" class="help-btn" aria-haspopup="dialog" aria-controls="helpModal">？ 使い方</button>
+          <button type="button" id="calcBtn" class="help-btn" aria-haspopup="dialog" aria-controls="calcModal">🧮 計算機</button>
         </div>
         <span class="stats-text" id="statsText">読み込み中...</span>
       </div>
@@ -867,7 +977,163 @@
     </div>
   </div>
 
-  <script src="data/terms.js?v=20261230b"></script>
+  <!-- G検定 ミニ電卓モーダル -->
+  <div class="modal-backdrop" id="calcModal" aria-hidden="true">
+    <div class="modal-sheet help-sheet" role="dialog" aria-modal="true" aria-labelledby="calcModalTitle">
+      <div class="modal-bar">
+        <h2 class="modal-title" id="calcModalTitle">🧮 G検定 ミニ電卓</h2>
+        <button type="button" class="modal-close" id="calcCloseBtn">閉じる ✕</button>
+      </div>
+      <div class="help-body">
+        <div class="calc-tabs" role="tablist">
+          <button type="button" class="calc-tab active" data-calc-tab="conv">畳み込みの重み</button>
+          <button type="button" class="calc-tab" data-calc-tab="out">CNN 出力サイズ</button>
+          <button type="button" class="calc-tab" data-calc-tab="cm">混同行列・精度</button>
+          <button type="button" class="calc-tab" data-calc-tab="f1">F値（調和平均）</button>
+        </div>
+
+        <!-- 1. 畳み込みの重み数 -->
+        <div class="calc-panel active" id="calcPanelConv">
+          <div class="calc-grid">
+            <label class="calc-field">
+              <span class="calc-label">カーネルサイズ (K×K)</span>
+              <input type="number" class="calc-input" id="convK" value="5" min="1" inputmode="numeric" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">入力チャンネル数</span>
+              <input type="number" class="calc-input" id="convIn" value="8" min="1" inputmode="numeric" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">出力チャンネル数</span>
+              <input type="number" class="calc-input" id="convOut" value="20" min="1" inputmode="numeric" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">バイアスを含める？</span>
+              <select class="calc-input" id="convBias">
+                <option value="0" selected>含めない（0）</option>
+                <option value="1">含める（＋出力ch）</option>
+              </select>
+            </label>
+          </div>
+          <div class="calc-result-box">
+            <div class="calc-result-row">
+              <span>通常の畳み込み</span>
+              <span class="calc-result-val" id="resConvNormal">4,000 個</span>
+            </div>
+            <div class="calc-result-row">
+              <span>Depthwise（K×K×入力ch）</span>
+              <span class="calc-result-val" id="resConvDw">200 個</span>
+            </div>
+            <div class="calc-result-row">
+              <span>Pointwise（1×1×入力×出力）</span>
+              <span class="calc-result-val" id="resConvPw">160 個</span>
+            </div>
+            <div class="calc-result-row">
+              <span><strong>Depthwise Separable 合計</strong></span>
+              <span class="calc-result-val highlight" id="resConvTotal">360 個</span>
+            </div>
+          </div>
+          <p class="calc-formula-note">※バイアスありで Depthwise にもバイアスを入れる問題のときは「＋入力ch」を足してください。</p>
+        </div>
+
+        <!-- 2. CNN出力サイズ -->
+        <div class="calc-panel" id="calcPanelOut">
+          <div class="calc-grid">
+            <label class="calc-field">
+              <span class="calc-label">入力サイズ (H)</span>
+              <input type="number" class="calc-input" id="outH" value="5" min="1" inputmode="numeric" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">パディング (P)</span>
+              <input type="number" class="calc-input" id="outP" value="1" min="0" inputmode="numeric" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">フィルターサイズ (K)</span>
+              <input type="number" class="calc-input" id="outK" value="3" min="1" inputmode="numeric" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">ストライド (S)</span>
+              <input type="number" class="calc-input" id="outS" value="1" min="1" inputmode="numeric" />
+            </label>
+          </div>
+          <div class="calc-result-box">
+            <div class="calc-result-row">
+              <span><strong>出力サイズ</strong></span>
+              <span class="calc-result-val highlight" id="resOutSize">5 × 5</span>
+            </div>
+          </div>
+          <p class="calc-formula-note">公式：(入力 ＋ 2×パディング − フィルター) ÷ ストライド ＋ 1（割り切れない場合は切り捨て）</p>
+        </div>
+
+        <!-- 3. 混同行列 -->
+        <div class="calc-panel" id="calcPanelCm">
+          <div class="calc-grid">
+            <label class="calc-field">
+              <span class="calc-label">TP（本当も予測も〇）</span>
+              <input type="number" class="calc-input" id="cmTp" value="40" min="0" inputmode="numeric" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">FP（本当は×なのに〇）</span>
+              <input type="number" class="calc-input" id="cmFp" value="10" min="0" inputmode="numeric" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">FN（本当は〇なのに×）</span>
+              <input type="number" class="calc-input" id="cmFn" value="10" min="0" inputmode="numeric" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">TN（本当も予測も×）</span>
+              <input type="number" class="calc-input" id="cmTn" value="40" min="0" inputmode="numeric" />
+            </label>
+          </div>
+          <div class="calc-result-box">
+            <div class="calc-result-row">
+              <span>正解率（Accuracy）</span>
+              <span class="calc-result-val" id="resCmAcc">0.800 (80.0%)</span>
+            </div>
+            <div class="calc-result-row">
+              <span>適合率（Precision）</span>
+              <span class="calc-result-val" id="resCmPrec">0.800 (80.0%)</span>
+            </div>
+            <div class="calc-result-row">
+              <span>再現率（Recall）</span>
+              <span class="calc-result-val" id="resCmRec">0.800 (80.0%)</span>
+            </div>
+            <div class="calc-result-row">
+              <span><strong>F1スコア（F値）</strong></span>
+              <span class="calc-result-val highlight" id="resCmF1">0.800</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. F値（適合率・再現率から） -->
+        <div class="calc-panel" id="calcPanelF1">
+          <div class="calc-grid">
+            <label class="calc-field">
+              <span class="calc-label">適合率 (P) 例: 0.8</span>
+              <input type="number" class="calc-input" id="f1P" value="0.8" step="0.01" min="0" max="100" inputmode="decimal" />
+            </label>
+            <label class="calc-field">
+              <span class="calc-label">再現率 (R) 例: 0.2</span>
+              <input type="number" class="calc-input" id="f1R" value="0.2" step="0.01" min="0" max="100" inputmode="decimal" />
+            </label>
+          </div>
+          <div class="calc-result-box">
+            <div class="calc-result-row">
+              <span><strong>F1スコア（調和平均）</strong></span>
+              <span class="calc-result-val highlight" id="resF1Val">0.320</span>
+            </div>
+            <div class="calc-result-row">
+              <span>※参考：ただの平均（×ひっかけ）</span>
+              <span class="calc-result-val" id="resF1Mean">0.500</span>
+            </div>
+          </div>
+          <p class="calc-formula-note">公式：2 × P × R ÷ (P ＋ R)。「%」のまま（80 と 20 など）入力しても同じ比率で計算できます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/terms.js?v=20270102a"></script>
   <script>
     (function () {
       const STORAGE_KEY = "gkentei_cheat_progress_v1";
@@ -1405,11 +1671,132 @@
         if (e.target === helpModal) closeHelpModal();
       });
 
+      // ミニ電卓モーダル
+      const calcBtn = document.getElementById("calcBtn");
+      const calcModal = document.getElementById("calcModal");
+      const calcCloseBtn = document.getElementById("calcCloseBtn");
+      const calcTabs = document.querySelectorAll(".calc-tab");
+      const calcPanels = {
+        conv: document.getElementById("calcPanelConv"),
+        out: document.getElementById("calcPanelOut"),
+        cm: document.getElementById("calcPanelCm"),
+        f1: document.getElementById("calcPanelF1")
+      };
+
+      function openCalcModal() {
+        calcModal.classList.add("open");
+        calcModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeCalcModal() {
+        calcModal.classList.remove("open");
+        calcModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+
+      calcBtn.addEventListener("click", openCalcModal);
+      calcCloseBtn.addEventListener("click", closeCalcModal);
+      calcModal.addEventListener("click", (e) => {
+        if (e.target === calcModal) closeCalcModal();
+      });
+
+      calcTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.calcTab;
+          calcTabs.forEach((t) => t.classList.toggle("active", t === tab));
+          Object.keys(calcPanels).forEach((k) => {
+            calcPanels[k].classList.toggle("active", k === target);
+          });
+        });
+      });
+
+      function fmtNum(n) {
+        return Number.isFinite(n) ? Math.round(n).toLocaleString("ja-JP") : "-";
+      }
+
+      function updateCalcConv() {
+        const k = Math.max(0, Number(document.getElementById("convK").value) || 0);
+        const cin = Math.max(0, Number(document.getElementById("convIn").value) || 0);
+        const cout = Math.max(0, Number(document.getElementById("convOut").value) || 0);
+        const hasBias = document.getElementById("convBias").value === "1";
+        const bias = hasBias ? cout : 0;
+
+        const normal = k * k * cin * cout + bias;
+        const dw = k * k * cin;
+        const pw = 1 * 1 * cin * cout + bias;
+        const total = dw + pw;
+
+        document.getElementById("resConvNormal").textContent = `${fmtNum(normal)} 個`;
+        document.getElementById("resConvDw").textContent = `${fmtNum(dw)} 個`;
+        document.getElementById("resConvPw").textContent = `${fmtNum(pw)} 個`;
+        document.getElementById("resConvTotal").textContent = `${fmtNum(total)} 個`;
+      }
+
+      function updateCalcOut() {
+        const h = Number(document.getElementById("outH").value) || 0;
+        const p = Number(document.getElementById("outP").value) || 0;
+        const k = Number(document.getElementById("outK").value) || 0;
+        const s = Math.max(1, Number(document.getElementById("outS").value) || 1);
+        const out = Math.floor((h + 2 * p - k) / s) + 1;
+        document.getElementById("resOutSize").textContent = out > 0 ? `${out} × ${out}` : "計算不可（入力を確認）";
+      }
+
+      function updateCalcCm() {
+        const tp = Math.max(0, Number(document.getElementById("cmTp").value) || 0);
+        const fp = Math.max(0, Number(document.getElementById("cmFp").value) || 0);
+        const fn = Math.max(0, Number(document.getElementById("cmFn").value) || 0);
+        const tn = Math.max(0, Number(document.getElementById("cmTn").value) || 0);
+
+        const total = tp + fp + fn + tn;
+        const acc = total > 0 ? (tp + tn) / total : 0;
+        const prec = tp + fp > 0 ? tp / (tp + fp) : 0;
+        const rec = tp + fn > 0 ? tp / (tp + fn) : 0;
+        const f1 = prec + rec > 0 ? (2 * prec * rec) / (prec + rec) : 0;
+
+        document.getElementById("resCmAcc").textContent = `${acc.toFixed(3)} (${(acc * 100).toFixed(1)}%)`;
+        document.getElementById("resCmPrec").textContent = `${prec.toFixed(3)} (${(prec * 100).toFixed(1)}%)`;
+        document.getElementById("resCmRec").textContent = `${rec.toFixed(3)} (${(rec * 100).toFixed(1)}%)`;
+        document.getElementById("resCmF1").textContent = f1.toFixed(3);
+      }
+
+      function updateCalcF1() {
+        const p = Math.max(0, Number(document.getElementById("f1P").value) || 0);
+        const r = Math.max(0, Number(document.getElementById("f1R").value) || 0);
+        const f1 = p + r > 0 ? (2 * p * r) / (p + r) : 0;
+        const mean = (p + r) / 2;
+        document.getElementById("resF1Val").textContent = f1.toFixed(3);
+        document.getElementById("resF1Mean").textContent = mean.toFixed(3);
+      }
+
+      ["convK", "convIn", "convOut", "convBias"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateCalcConv);
+        document.getElementById(id).addEventListener("change", updateCalcConv);
+      });
+      ["outH", "outP", "outK", "outS"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateCalcOut);
+      });
+      ["cmTp", "cmFp", "cmFn", "cmTn"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateCalcCm);
+      });
+      ["f1P", "f1R"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateCalcF1);
+      });
+
+      updateCalcConv();
+      updateCalcOut();
+      updateCalcCm();
+      updateCalcF1();
+
       // PC本番向けキーボード操作（/ で検索フォーカス、Esc でモーダル閉じ・検索クリア）
       document.addEventListener("keydown", (e) => {
         if (e.isComposing) return;
 
         if (e.key === "Escape") {
+          if (calcModal.classList.contains("open")) {
+            closeCalcModal();
+            return;
+          }
           if (helpModal.classList.contains("open")) {
             closeHelpModal();
             return;
@@ -1430,7 +1817,7 @@
         }
 
         if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          if (helpModal.classList.contains("open") || movieModal.classList.contains("open")) {
+          if (calcModal.classList.contains("open") || helpModal.classList.contains("open") || movieModal.classList.contains("open")) {
             return;
           }
           const tag = document.activeElement && document.activeElement.tagName;
